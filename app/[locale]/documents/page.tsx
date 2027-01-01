@@ -2,7 +2,7 @@
 
 import { Navbar } from "@/components/navbar";
 import { DocumentCard } from "@/components/document-card";
-import { Search, Filter } from "lucide-react";
+import { AlertCircle, Search, Filter } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
@@ -17,11 +17,22 @@ const categories = [
   "Announcements",
 ];
 
+// Mac uploads can have decomposed Korean names, so compare composed text
+function normalizeText(value?: string | null) {
+  return (value ?? "").normalize("NFC").toLowerCase();
+}
+
+function formatDate(value?: string | null) {
+  const date = new Date(value ?? "");
+  return isNaN(date.getTime()) ? "Date unknown" : date.toLocaleDateString();
+}
+
 export default function DocumentsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [documents, setDocuments] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     const fetchDocuments = async () => {
@@ -34,6 +45,8 @@ export default function DocumentsPage() {
 
       if (data && !error) {
         setDocuments(data);
+      } else {
+        setLoadFailed(true);
       }
       setIsLoading(false);
     };
@@ -42,9 +55,9 @@ export default function DocumentsPage() {
   }, []);
 
   const filteredDocuments = documents.filter((doc) => {
-    const titleMatch = doc.title?.toLowerCase().includes(searchQuery.toLowerCase());
-    const descMatch = doc.description?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesSearch = titleMatch || descMatch;
+    const query = normalizeText(searchQuery);
+    const matchesSearch =
+      normalizeText(doc.title).includes(query) || normalizeText(doc.description).includes(query);
     const matchesCategory = selectedCategory === "All" || doc.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
@@ -121,23 +134,43 @@ export default function DocumentsPage() {
           </div>
 
           {/* Results count */}
-          <p className="mb-6 text-sm text-muted-foreground">
-            {isLoading ? "Loading documents..." : `Showing ${filteredDocuments.length} of ${documents.length} documents`}
-          </p>
+          {!loadFailed && (
+            <p className="mb-6 text-sm text-muted-foreground">
+              {isLoading ? "Loading documents..." : `Showing ${filteredDocuments.length} of ${documents.length} documents`}
+            </p>
+          )}
 
           {/* Document Grid */}
-          {filteredDocuments.length > 0 ? (
+          {isLoading ? null : loadFailed ? (
+            <div role="alert" className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-16 text-center">
+              <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
+              <h3 className="mb-1 text-lg font-medium text-foreground">
+                Documents could not be loaded
+              </h3>
+              <p className="text-muted-foreground">
+                Please refresh the page to try again
+              </p>
+            </div>
+          ) : filteredDocuments.length > 0 ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredDocuments.map((doc, index) => (
-                <a href={doc.file_url} target="_blank" rel="noreferrer" key={doc.id || index} className="block transition-transform hover:-translate-y-1">
+              {filteredDocuments.map((doc, index) => {
+                const card = (
                   <DocumentCard
                     title={doc.title}
                     description={doc.description || ""}
                     category={doc.category}
-                    uploadDate={new Date(doc.created_at).toLocaleDateString()}
+                    uploadDate={formatDate(doc.created_at)}
+                    hasFile={!!doc.file_url}
                   />
-                </a>
-              ))}
+                );
+                return doc.file_url ? (
+                  <a href={doc.file_url} target="_blank" rel="noreferrer" key={doc.id || index} className="block transition-transform hover:-translate-y-1">
+                    {card}
+                  </a>
+                ) : (
+                  <div key={doc.id || index}>{card}</div>
+                );
+              })}
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-16 text-center">
@@ -146,7 +179,9 @@ export default function DocumentsPage() {
                 No documents found
               </h3>
               <p className="text-muted-foreground">
-                Try adjusting your search or filter criteria
+                {documents.length === 0
+                  ? "No documents have been added yet"
+                  : "Try adjusting your search or filter criteria"}
               </p>
             </div>
           )}

@@ -48,12 +48,12 @@ export default function ForgotPasswordPage() {
           <p className="mt-2 text-muted-foreground">
             We've sent a password reset link to <strong>{email}</strong>.
           </p>
-          <Link href="/auth/login" className="mt-8 inline-block">
-            <Button variant="outline" className="gap-2">
+          <Button asChild variant="outline" className="mt-8 gap-2">
+            <Link href="/auth/login">
               <ArrowLeft className="h-4 w-4" />
               Return to Login
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
       </div>
     )

@@ -1,6 +1,7 @@
 'use client'
 
 import { createClient } from '@/lib/supabase/client'
+import { safeRedirectPath } from '@/lib/security'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -10,20 +11,21 @@ import Image from 'next/image'
 import { useRouter, useSearchParams, useParams } from 'next/navigation'
 import { useState, Suspense } from 'react'
 import { Lock, Mail, ArrowLeft } from 'lucide-react'
-import { Checkbox } from "@/components/ui/checkbox"
 
 function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [stayLoggedIn, setStayLoggedIn] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const searchParams = useSearchParams()
+  const [error, setError] = useState<string | null>(
+    searchParams.has('error')
+      ? 'That link is invalid or has expired. Please request a new password reset link.'
+      : null
+  )
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
-  const searchParams = useSearchParams()
   const params = useParams()
   
   const locale = params?.locale || 'en'
-  const redirectTo = searchParams.get('redirect') || `/${locale}/admin`
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -37,7 +39,7 @@ function LoginForm() {
         password,
       })
       if (error) throw error
-      router.push(redirectTo)
+      router.push(safeRedirectPath(searchParams.get('redirect'), window.location.origin, `/${locale}/admin`))
       router.refresh()
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : 'An error occurred')
@@ -115,20 +117,7 @@ function LoginForm() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox 
-                      id="stay-logged-in" 
-                      checked={stayLoggedIn} 
-                      onCheckedChange={(checked) => setStayLoggedIn(checked === true)}
-                    />
-                    <label
-                      htmlFor="stay-logged-in"
-                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
-                    >
-                      Stay logged in
-                    </label>
-                  </div>
+                <div className="flex items-center justify-end">
                   <Link 
                     href={`/${locale}/auth/forgot-password`} 
                     className="text-xs text-primary hover:underline"
@@ -157,15 +146,15 @@ function LoginForm() {
                     <span className="bg-card px-2 text-muted-foreground">New Admin?</span>
                   </div>
                 </div>
-                <Link href={`/${locale}/auth/request-admin`} className="w-full">
-                  <Button 
-                    type="button" 
-                    variant="outline"
-                    className="w-full transition-all duration-300 hover:scale-[1.02]"
-                  >
+                <Button
+                  asChild
+                  variant="outline"
+                  className="w-full transition-all duration-300 hover:scale-[1.02]"
+                >
+                  <Link href={`/${locale}/auth/request-admin`}>
                     Request Admin Access
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </form>
           </CardContent>

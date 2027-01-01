@@ -27,12 +27,12 @@ export function SourceCard({ title, page, preview, category, fileUrl }: SourceCa
         {preview}
       </p>
       {fileUrl ? (
-        <a href={fileUrl} target="_blank" rel="noreferrer">
-          <Button variant="outline" size="sm" className="w-full gap-2 transition-all duration-300 hover:scale-[1.02] hover:border-primary hover:bg-primary/5">
+        <Button asChild variant="outline" size="sm" className="w-full gap-2 transition-all duration-300 hover:scale-[1.02] hover:border-primary hover:bg-primary/5 hover:text-foreground">
+          <a href={fileUrl} target="_blank" rel="noreferrer">
             <ExternalLink className="h-4 w-4" />
             Open Document
-          </Button>
-        </a>
+          </a>
+        </Button>
       ) : (
         <Button variant="outline" size="sm" className="w-full gap-2" disabled>
           <ExternalLink className="h-4 w-4" />

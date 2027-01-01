@@ -40,6 +40,13 @@ export async function updateSession(request: NextRequest, response?: NextRespons
                       request.nextUrl.pathname.startsWith('/admin/') ||
                       /\/(en|ko)\/admin(\/.*)?$/.test(request.nextUrl.pathname);
 
+  // A redirect is a new response, so refreshed session cookies must be copied onto it
+  const redirectWithCookies = (url: URL) => {
+    const redirectResponse = NextResponse.redirect(url)
+    supabaseResponse.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie))
+    return redirectResponse
+  }
+
   if (isAdminPath) {
     if (!user) {
       const url = request.nextUrl.clone()
@@ -47,13 +54,13 @@ export async function updateSession(request: NextRequest, response?: NextRespons
       const locale = localeMatch ? localeMatch[1] : 'en'
       url.pathname = `/${locale}/auth/login`
       url.searchParams.set('redirect', request.nextUrl.pathname)
-      return NextResponse.redirect(url)
+      return redirectWithCookies(url)
     }
 
     if (!checkIsAdmin(user)) {
       const url = request.nextUrl.clone()
       url.pathname = '/'
-      return NextResponse.redirect(url)
+      return redirectWithCookies(url)
     }
   }
 

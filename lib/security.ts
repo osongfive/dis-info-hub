@@ -1,5 +1,3 @@
-import DOMPurify from "isomorphic-dompurify";
-
 /**
  * Basic text sanitization to prevent common injection characters
  */
@@ -13,12 +11,20 @@ export function sanitizeText(input: string, maxLength: number = 1000): string {
 /**
  * Standardized HTML sanitization configuration for the project.
  * Used for AI-generated content and admin descriptions.
+ *
+ * isomorphic-dompurify is lazy-loaded (require inside the function body)
+ * because its top-level require("jsdom") triggers ERR_REQUIRE_ESM at module
+ * evaluation time on Vercel: jsdom@28 → html-encoding-sniffer → @exodus/bytes
+ * is ESM-only and cannot be require()'d in CommonJS.  Routes that only need
+ * isUrlSafe / sanitizeText (e.g. /api/process-doc) must never pull in jsdom.
  */
 export function sanitizeHtml(html: string): string {
+  const DOMPurify = require("isomorphic-dompurify");
   return DOMPurify.sanitize(html, {
     ALLOWED_TAGS: [
       "p", "strong", "em", "ul", "ol", "li", "br", "span", "a", 
-      "h1", "h2", "h3", "h4", "blockquote", "code", "pre"
+      "h1", "h2", "h3", "h4", "blockquote", "code", "pre",
+      "table", "thead", "tbody", "tr", "th", "td"
     ],
     ALLOWED_ATTR: ["href", "target", "rel", "class"],
     FORBID_TAGS: ["script", "iframe", "object", "embed", "form", "input"],
@@ -54,5 +60,33 @@ export function isUrlSafe(urlStr: string): boolean {
     return !privatePatterns.some((pattern) => pattern.test(hostname));
   } catch {
     return false;
+  }
+}
+
+/**
+ * Escapes user input before it is placed inside email HTML.
+ */
+export function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Returns a same-origin path for a caller-supplied redirect target, or the
+ * fallback. Parsing (rather than a prefix check) also rejects "javascript:",
+ * "/\\evil.com" and "/.//evil.com".
+ */
+export function safeRedirectPath(value: string | null, origin: string, fallback: string): string {
+  if (!value) return fallback;
+  try {
+    const url = new URL(value, origin);
+    if (url.origin !== origin || url.pathname.startsWith("//")) return fallback;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return fallback;
   }
 }

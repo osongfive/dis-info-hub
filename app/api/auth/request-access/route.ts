@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
 import { rateLimit } from '@/lib/rate-limit';
+import { escapeHtml } from '@/lib/security';
 
 
 export async function POST(req: NextRequest) {
@@ -22,6 +23,10 @@ export async function POST(req: NextRequest) {
 
     if (!name || !email || !reason) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof reason !== 'string') {
+      return NextResponse.json({ error: 'Invalid field format' }, { status: 400 });
     }
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -50,7 +55,7 @@ export async function POST(req: NextRequest) {
         const { data, error: sendError } = await resend.emails.send({
           from: 'DIS Hub <onboarding@resend.dev>',
           to: adminEmail,
-          subject: `New Admin Access Request: ${name}`,
+          subject: `New Admin Access Request: ${name.replace(/[\r\n]+/g, ' ')}`,
           html: `
             <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
               <h2 style="color: #0f172a; margin-bottom: 16px;">New Admin Access Request</h2>
@@ -59,17 +64,17 @@ export async function POST(req: NextRequest) {
               <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
                 <tr>
                   <td style="padding: 8px 0; color: #64748b; width: 100px;">Name:</td>
-                  <td style="padding: 8px 0; font-weight: 600; color: #0f172a;">${name}</td>
+                  <td style="padding: 8px 0; font-weight: 600; color: #0f172a;">${escapeHtml(name)}</td>
                 </tr>
                 <tr>
                   <td style="padding: 8px 0; color: #64748b;">Email:</td>
-                  <td style="padding: 8px 0; font-weight: 600; color: #0f172a;">${email}</td>
+                  <td style="padding: 8px 0; font-weight: 600; color: #0f172a;">${escapeHtml(email)}</td>
                 </tr>
               </table>
 
               <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6;">
                 <p style="margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; color: #3b82f6; font-weight: 700;">Reason for Request</p>
-                <p style="margin: 0; color: #334155; line-height: 1.6; font-size: 15px;">${reason}</p>
+                <p style="margin: 0; color: #334155; line-height: 1.6; font-size: 15px;">${escapeHtml(reason)}</p>
               </div>
 
               <div style="margin-top: 32px; border-top: 1px solid #e2e8f0; pt: 16px;">

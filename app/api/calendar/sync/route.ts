@@ -5,6 +5,12 @@ import ICAL from 'ical.js';
 
 export const runtime = 'nodejs';
 
+// The feed gives all-day dates and times without a timezone; both mean Korean time (UTC+9).
+function toUtcDate(time: ICAL.Time): Date {
+  if (!time.isDate && time.zone !== ICAL.Timezone.localTimezone) return time.toJSDate();
+  return new Date(Date.UTC(time.year, time.month - 1, time.day, time.hour - 9, time.minute, time.second));
+}
+
 export async function POST(req: Request) {
   console.log('[CALENDAR_SYNC] Sync process started (using ical.js)');
   
@@ -46,12 +52,12 @@ export async function POST(req: Request) {
       
       console.log('[CALENDAR_SYNC] Parsed total VEVENTS:', vevents.length);
 
-      eventArray = vevents.map((vevent: any) => {
+      eventArray = vevents.filter((vevent: any) => vevent.hasProperty('dtstart')).map((vevent: any) => {
         const event = new ICAL.Event(vevent);
         return {
           title: event.summary,
-          start_time: event.startDate.toJSDate().toISOString(),
-          end_time: event.endDate.toJSDate().toISOString(),
+          start_time: toUtcDate(event.startDate).toISOString(),
+          end_time: toUtcDate(event.endDate).toISOString(),
           location: event.location || null,
           description: event.description || null,
           source: 'school',
@@ -76,6 +82,13 @@ export async function POST(req: Request) {
 
     // 3. Clear and Refresh
     console.log('[CALENDAR_SYNC] Refreshing database events...');
+    const { data: previousEvents, error: readError } = await supabase
+      .from('calendar_events')
+      .select('*')
+      .eq('source', 'school');
+
+    if (readError) throw readError;
+
     const { error: deleteError } = await supabase
       .from('calendar_events')
       .delete()
@@ -87,7 +100,14 @@ export async function POST(req: Request) {
       .from('calendar_events')
       .insert(eventArray);
 
-    if (insertError) throw insertError;
+    if (insertError) {
+      // Put the old events back so a failed sync does not leave the calendar empty
+      if (previousEvents.length > 0) {
+        const { error: restoreError } = await supabase.from('calendar_events').insert(previousEvents);
+        if (restoreError) console.error('[CALENDAR_SYNC] Restoring previous events failed:', restoreError);
+      }
+      throw insertError;
+    }
 
     console.log('[CALENDAR_SYNC] Successfully indexed', eventArray.length, 'events');
     return NextResponse.json({ 
@@ -101,6 +121,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ 
       error: `Internal server error: ${error.message}`,
       success: false 
-    }, { status: 500 });
+    }, { status: error.message?.startsWith('Unauthorized') ? 403 : 500 });
   }
 }
