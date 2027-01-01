@@ -23,9 +23,9 @@ The active ingestion path (`api/process-doc` POST) now uses the Stage 2 structur
 1. `extractDocumentStructure(text)` → bounded sections (each ≤ 400 tokens) with `heading_path` breadcrumbs.
 2. Insert parent rows into `document_sections` (`heading_path`, `content`, `summary = null`). **AI summaries are deferred** — the `summary` column is nullable and not populated during ingestion.
 3. Split each section into child chunks (~100 tokens, ~20-token overlap) via `splitSectionIntoChunks()`.
-4. Batched HF embeddings (batch size 10) → insert into `document_chunks` with both `document_id` and `section_id`.
+4. Batched HF embeddings (batch size 100) → insert into `document_chunks` with both `document_id` and `section_id`.
 
-**Section embeddings are intentionally omitted at Stage 3.** Retrieval remains the unchanged `match_document_chunks` RPC operating on child-chunk vectors. The planned Stage 4 parent-child retrieval scores sections by the *max child chunk score*, not a section embedding, so generating one now would be unused cost. The column can be added via `ALTER TABLE` if a later stage needs it.
+**Section embeddings are intentionally omitted.** Stage 4 retrieval scores sections by the *max child chunk score*, not a section embedding, so generating one would be unused cost. The column can be added via `ALTER TABLE` if a future stage needs it.
 
 > ℹ️ The legacy ~800-char sentence chunker that previously lived in the POST handler has been replaced. `scripts/validate-parser.mjs` still mirrors the parser logic for offline validation (`node --env-file=.env.local scripts/validate-parser.mjs`).
 
@@ -57,10 +57,12 @@ The active ingestion path (`api/process-doc` POST) now uses the Stage 2 structur
 - **Ambiguous ALL-CAPS headings**: any short uppercase line ≥ 3 letters is treated as a heading, so running headers, slogans, or labels (e.g. `We are DIS`) can be misclassified if they are not caught by the earlier guards.
 - **Long paragraph splitting**: word-boundary fallback splits mid-sentence when a single paragraph exceeds 400 tokens, which can fragment semantic context. Split pieces are individually addressable via `(Part n)` but no overlap is carried between them.
 
-## Retrieval (query time)
-- Pure **vector cosine similarity** via the Supabase RPC `match_document_chunks`.
-- Top-15 chunks, similarity floor 0.3, optional category filter.
-- **No rerank / no hybrid search / no parent-child dedup** — single-stage retrieval only.
+## Retrieval (query time) — Stage 4 parent-child
+1. Embed the (translated) query with the same MiniLM model.
+2. Retrieve **Top K=50 child chunks** via the unchanged `match_document_chunks` RPC (vector cosine similarity, floor 0.3, optional category filter).
+3. Group results by `section_id`; score each unique section by its **max child chunk similarity**.
+4. Select the **top 5 unique parent sections** and fetch their `content` + `heading_path` from `document_sections`.
+5. Legacy chunks with `null section_id` (pre-Stage-3 documents) pass through as direct context fallback.
 
 ## Context augmentation
 - Retrieved chunk contents joined with `\n\n`.
@@ -78,18 +80,19 @@ Exact-match `search_cache` lookup (≤7 days old) short-circuits the entire pipe
 ## Model routing
 See `architecture.md` → "Model routing — Triple-Guard". The same Groq client also handles Korean→English translation (`gpt-oss-20b`) before retrieval.
 
+## Production fixes (do not revert)
+- **`pdf-parse/lib/pdf-parse.js`** is required directly instead of the package root. The package main has a debug block that reads a test PDF, causing ENOENT under the Next.js bundler.
+- **`lib/security.ts` lazy-loads `isomorphic-dompurify`** via `require()` inside `sanitizeHtml()`. A top-level import causes `isomorphic-dompurify → jsdom → html-encoding-sniffer → @exodus/bytes` (ESM-only) to fail with `ERR_REQUIRE_ESM` at module evaluation time on Vercel. Routes that only need `isUrlSafe` must never load jsdom.
+- **Embedding batch size is 100** (not 10). HF Inference API tolerates ≥100 concurrent requests. This cuts sequential rounds from ~38 to ~4, keeping total ingestion under Vercel Hobby's 10s serverless limit.
+
 ## Current limitations
-- Single-stage vector retrieval only; no lexical (BM25) component.
-- No reranker or parent-section deduplication (parent-child retrieval is Stage 4; sections + `section_id` link are in place but not yet used at query time).
+- **No hybrid search.** Retrieval is vector-only; the BM25/RRF component from `implementation_plan.md` is deferred.
+- **No section embeddings.** Scoring uses max child chunk similarity only.
+- **No document versioning or active-state filtering.** `documents.version` / `is_active` columns from the plan are not implemented.
+- **No formal retrieval evaluation.** The 20–30 question Recall@5 benchmark has not been run.
 - No cache invalidation on document re-upload/delete.
 
-## Planned improvements (`implementation_plan.md`)
-A documented but **unimplemented** migration to structure-aware, parent-child retrieval:
-- New normalized schema: `documents → document_sections → document_chunks`.
-- `document_sections` with AI-generated summaries + explicit section embeddings.
-- Add `fts` tsvector column for full-text search.
-- **Hybrid search** via Reciprocal Rank Fusion (RRF) of BM25 + vector similarity on `document_chunks`.
-- Retrieve top-K child chunks → group by section → score each section by **max child score** → select top-5 unique parent sections → pass to `gpt-oss-120b`.
-- Evaluation: a 20–30 question benchmark measuring Recall@5, citation accuracy, and answer correctness.
+## RAG status
+Stages 2–4 are complete, validated, and deployed. PDF ingestion works in production on Vercel Hobby. **RAG work is intentionally paused.** The immediate project priority is site presentation/UI.
 
-> ⚠️ Flag: `implementation_plan.md` notes there are **no local Supabase migration files**; schema changes must be applied manually in the Supabase SQL Editor. The plan also requires re-processing the existing corpus.
+Branch: `feat/semantic-parent-child-rag`. Key commits: Stage 3 schema+ingestion (`3fb6c02`), Stage 4 retrieval (`e8101d2`), diagnostic logging+batchSize (`b7c4aa5`), jsdom fix (`008f1ac`).
