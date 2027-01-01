@@ -60,7 +60,7 @@ export function PrivacyRightsForm() {
         </p>
         <Button 
           variant="outline" 
-          className="mt-6 border-green-200 text-green-700 hover:bg-green-100 dark:border-green-900/50 dark:text-green-400"
+          className="mt-6 border-green-200 text-green-700 hover:bg-green-100 hover:text-green-700 dark:border-green-900/50 dark:text-green-400"
           onClick={() => setIsSubmitted(false)}
         >
           Submit Another Request
@@ -85,7 +85,7 @@ export function PrivacyRightsForm() {
       <div className="space-y-2">
         <Label htmlFor="requestType">Request Type</Label>
         <Select name="requestType" required>
-          <SelectTrigger>
+          <SelectTrigger id="requestType">
             <SelectValue placeholder="Select a request type" />
           </SelectTrigger>
           <SelectContent>

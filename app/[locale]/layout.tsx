@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono, Caveat } from 'next/font/google'
+import { notFound } from 'next/navigation'
 import { Analytics } from '@vercel/analytics/next'
 import '../globals.css'
 import { Footer } from '@/components/footer'
 import { PrivacyBanner } from '@/components/privacy-banner'
+import { Toaster } from '@/components/ui/sonner'
 
 const geistSans = Geist({
   subsets: ['latin'],
@@ -27,7 +29,7 @@ export const metadata: Metadata = {
         href: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-TOKsutbVosrZUWb3zKaGAcLVX6jufQ.png',
       },
     ],
-    apple: '/apple-icon.png',
+    apple: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-TOKsutbVosrZUWb3zKaGAcLVX6jufQ.png',
   },
 }
 
@@ -40,6 +42,8 @@ export default async function RootLayout({
 }>) {
   const resolvedParams = await params;
   const locale = resolvedParams?.locale || "en";
+  // Paths the proxy skips (e.g. /robots.txt) land here as a "locale".
+  if (locale !== "en" && locale !== "ko") notFound();
   return (
     <html lang={locale}>
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased ${_caveat.variable}`}>
@@ -48,6 +52,7 @@ export default async function RootLayout({
           <Footer />
         </div>
         <PrivacyBanner />
+        <Toaster theme="light" />
         <Analytics />
       </body>
     </html>

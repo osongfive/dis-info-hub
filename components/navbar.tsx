@@ -48,6 +48,12 @@ export function Navbar() {
     window.location.href = `/${locale}/admin`;
   };
 
+  const handleSignOut = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    window.location.href = `/${locale}`;
+  };
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -97,23 +103,19 @@ export function Navbar() {
                 variant="ghost" 
                 size="sm" 
                 className="hidden gap-2 md:flex"
-                onClick={async () => {
-                  const supabase = (await import("@/lib/supabase/client")).createClient();
-                  await supabase.auth.signOut();
-                  window.location.href = `/${locale}`;
-                }}
+                onClick={handleSignOut}
               >
                 <LogOut className="h-4 w-4" />
                 Sign Out
               </Button>
             </>
           ) : (
-            <Link href={`/${locale}/auth/login`} className="hidden md:block">
-              <Button variant="outline" size="sm" className="gap-2">
+            <Button asChild variant="outline" size="sm" className="hidden gap-2 md:flex">
+              <Link href={`/${locale}/auth/login`}>
                 <LogIn className="h-4 w-4" />
                 Admin Sign In
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           )}
 
 
@@ -122,8 +124,9 @@ export function Navbar() {
             type="button"
             className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:bg-secondary hover:text-foreground md:hidden"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-expanded={mobileMenuOpen}
           >
-            <span className="sr-only">Open main menu</span>
+            <span className="sr-only">{mobileMenuOpen ? "Close" : "Open"} main menu</span>
             {mobileMenuOpen ? (
               <X className="h-6 w-6" aria-hidden="true" />
             ) : (
@@ -152,12 +155,11 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <Link
-              href={user ? `/${locale}/admin` : `/${locale}/auth/login`}
-              className="block"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <Button variant="outline" size="sm" className="mt-2 w-full gap-2">
+            <Button asChild variant="outline" size="sm" className="mt-2 w-full gap-2">
+              <Link
+                href={user ? `/${locale}/admin` : `/${locale}/auth/login`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
                 {user ? (
                   <>
                     <LayoutDashboard className="h-4 w-4" />
@@ -169,8 +171,14 @@ export function Navbar() {
                     Admin Sign In
                   </>
                 )}
+              </Link>
+            </Button>
+            {user && (
+              <Button variant="ghost" size="sm" className="w-full gap-2" onClick={handleSignOut}>
+                <LogOut className="h-4 w-4" />
+                Sign Out
               </Button>
-            </Link>
+            )}
           </div>
         </div>
       )}

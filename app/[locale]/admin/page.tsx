@@ -43,7 +43,7 @@ import { Users, UserPlus, ShieldPlus } from "lucide-react";
 // Security: Input validation constants
 const MAX_QUESTION_LENGTH = 500;
 const MAX_DESCRIPTION_LENGTH = 200;
-const ALLOWED_FILE_TYPES = [".pdf", ".doc", ".docx", ".txt"];
+const ALLOWED_FILE_TYPES = [".pdf", ".txt"];
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
 // Sanitize user input
@@ -79,7 +79,7 @@ const categories = [
 
 function sanitizeHtmlResponse(html: string): string {
   return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: ["p", "strong", "em", "ul", "ol", "li", "br", "span", "a", "h1", "h2", "h3", "h4", "blockquote", "code", "pre"],
+    ALLOWED_TAGS: ["p", "strong", "em", "ul", "ol", "li", "br", "span", "a", "h1", "h2", "h3", "h4", "blockquote", "code", "pre", "table", "thead", "tbody", "tr", "th", "td"],
     ALLOWED_ATTR: ["href", "target", "rel", "class"],
     FORBID_TAGS: ["script", "iframe", "object", "embed", "form", "input"],
     FORBID_ATTR: ["onerror", "onclick", "onload", "onmouseover"],
@@ -103,6 +103,7 @@ export default function AdminPage() {
   const [topQuestionsList, setTopQuestionsList] = useState<any[]>([]);
   const [totalQuestions, setTotalQuestions] = useState(0);
   const [isLoadingDocs, setIsLoadingDocs] = useState(true);
+  const [docsLoadFailed, setDocsLoadFailed] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
   const [isSyncingCalendar, setIsSyncingCalendar] = useState(false);
@@ -133,15 +134,24 @@ export default function AdminPage() {
     if (!docsError && docs) {
       setDocuments(docs);
     }
+    setDocsLoadFailed(!!docsError);
+    setIsLoadingDocs(false);
 
-    // Fetch queries for top questions aggregation
+    // Count on the server: reads are capped at 1000 rows
+    const { count } = await supabase
+      .from('search_queries')
+      .select('*', { count: 'exact', head: true });
+    if (count !== null) setTotalQuestions(count);
+
+    // Fetch this week's queries for top questions aggregation
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
     const { data: rawQueries } = await supabase
       .from('search_queries')
-      .select('query');
+      .select('query')
+      .gte('created_at', weekAgo)
+      .order('created_at', { ascending: false });
 
     if (rawQueries) {
-      setTotalQuestions(rawQueries.length);
-      
       const rawCounts: Record<string, number> = {};
       rawQueries.forEach(q => {
         rawCounts[q.query] = (rawCounts[q.query] || 0) + 1;
@@ -182,10 +192,9 @@ export default function AdminPage() {
           .sort((a, b) => b.count - a.count)
           .slice(0, 5);
         setTopQuestionsList(sorted);
-      } finally {
-        setIsRefreshingAnalytics(false);
       }
     }
+    setIsRefreshingAnalytics(false);
 
     // Fetch requests ONLY if Super Admin
     if (currentEmail === SUPER_ADMIN) {
@@ -207,8 +216,6 @@ export default function AdminPage() {
       .order('start_time', { ascending: true })
       .limit(5);
     setCalendarEvents(events || []);
-
-    setIsLoadingDocs(false);
   };
 
   useEffect(() => {
@@ -263,24 +270,21 @@ export default function AdminPage() {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    setUploadError(null);
-
-    const files = Array.from(e.dataTransfer.files);
-    if (files.length === 0) return;
-    const file = files[0]; // just uploading one file for now
-
-    const validation = validateFile(file);
-    if (!validation.valid) {
-      setUploadError(validation.error || "Invalid file");
-      return;
-    }
-
-    await uploadFile(file);
+    await handleFiles(Array.from(e.dataTransfer.files));
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = ""; // so choosing the same file again fires a change event
+    await handleFiles(files);
+  };
+
+  const handleFiles = async (files: File[]) => {
+    if (files.length === 0 || isUploading) return;
+    if (files.length > 1) {
+      setUploadError("Please upload one file at a time.");
+      return;
+    }
     const file = files[0];
 
     const validation = validateFile(file);
@@ -288,6 +292,7 @@ export default function AdminPage() {
       setUploadError(validation.error || "Invalid file");
       return;
     }
+
     await uploadFile(file);
   };
 
@@ -313,11 +318,12 @@ export default function AdminPage() {
         .from('documents')
         .getPublicUrl(filePath);
 
-      // 2. Insert into DB
+      // 2. Insert into DB. Macs decompose Korean file names, so store them composed.
+      const title = file.name.normalize('NFC');
       const { data: docData, error: dbError } = await supabase
         .from('documents')
         .insert({
-          title: file.name,
+          title,
           description: description || null,
           category: selectedCategory,
           file_url: publicUrlData.publicUrl,
@@ -326,25 +332,56 @@ export default function AdminPage() {
         .select()
         .single();
 
-      if (dbError) throw dbError;
+      if (dbError) {
+        const { error: removeError } = await supabase.storage.from('documents').remove([filePath]);
+        if (removeError) console.error('Could not remove the uploaded file:', removeError);
+        throw dbError;
+      }
 
       // 3. Call API to process/chunk the document
       setDescription("");
       fetchData(); // Refresh list to show processing state immediately
 
-      fetch('/api/process-doc', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ documentId: docData.id, fileUrl: publicUrlData.publicUrl })
-      }).then(() => {
-        fetchData(); // Refresh again once processing returns (it might take a bit)
-      });
+      processDocument(docData.id, publicUrlData.publicUrl, title);
 
     } catch (err: any) {
       setUploadError(err.message || 'Upload failed');
     } finally {
       setIsUploading(false);
     }
+  };
+
+  const processDocument = async (documentId: string, fileUrl: string, title: string) => {
+    let failure: string | null = "No response from the server. Check the document's status in the list.";
+    try {
+      const response = await fetch('/api/process-doc', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ documentId, fileUrl })
+      });
+      if (response.ok) {
+        failure = null;
+      } else {
+        const data = await response.json().catch(() => null);
+        failure = data?.error || `Server error (${response.status})`;
+      }
+    } catch (err) {
+      console.error('process-doc request failed:', err);
+    }
+
+    if (failure === null) {
+      toast.success(`"${title}" was processed and can now be searched.`);
+    } else {
+      setUploadError(`Processing "${title}" failed: ${failure}`);
+      // A timeout or lost connection can leave the row on "processing" for good
+      const { error } = await createClient()
+        .from('documents')
+        .update({ status: 'error' })
+        .eq('id', documentId)
+        .eq('status', 'processing');
+      if (error) console.error('Could not update the document status:', error);
+    }
+    fetchData(); // Refresh again once processing returns (it might take a bit)
   };
 
   const handleTestQuestion = async (e: React.FormEvent) => {
@@ -373,14 +410,18 @@ export default function AdminPage() {
       const decoder = new TextDecoder();
       let done = false;
       let fullText = "";
+      // Keep incomplete lines across reader.read() boundaries
+      let lineBuffer = "";
 
       while (!done) {
         const { value, done: doneReading } = await reader.read();
         done = doneReading;
-        const chunkValue = decoder.decode(value, { stream: true });
-        const lines = chunkValue.split('\n').filter(line => line.trim() !== '');
+        lineBuffer += decoder.decode(value, { stream: !done });
+        const lines = lineBuffer.split('\n');
+        // At the end, whatever is left is a complete line (cached answers have no newline)
+        lineBuffer = done ? "" : lines.pop() ?? "";
 
-        for (const line of lines) {
+        for (const line of lines.filter(l => l.trim() !== '')) {
           try {
             const parsed = JSON.parse(line);
             if (parsed.answer) { // Cached hit
@@ -389,15 +430,20 @@ export default function AdminPage() {
             }
             if (parsed.type === 'chunk') {
               fullText += parsed.text;
+            } else if (parsed.type === 'error') {
+              fullText += `\n\n*${parsed.message}*`;
             }
-          } catch (e) {}
+          } catch (e) {
+            console.warn('[NDJSON] Skipping unparseable line:', line);
+          }
         }
 
-        const currentHtml = fullText ? await marked.parse(fullText) : "Thinking...";
+        const pendingText = done ? "No answer was returned. Please try again." : "Thinking...";
+        const currentHtml = fullText ? await marked.parse(fullText) : pendingText;
         setTestAnswer(sanitizeHtmlResponse(currentHtml));
       }
     } catch (err: any) {
-      setTestAnswer("Error: " + (err.message || "Failed to get response"));
+      setTestAnswer(sanitizeHtmlResponse("Error: " + (err.message || "Failed to get response")));
     } finally {
       setIsTesting(false);
     }
@@ -411,10 +457,14 @@ export default function AdminPage() {
         body: JSON.stringify({ requestId, action })
       });
 
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Action failed');
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.error || 'Action failed');
 
-      toast.success(`Request ${action === 'approve' ? 'approved' : 'denied'} successfully`);
+      if (action === 'approve' && data?.emailSent === false) {
+        toast.warning('Request approved, but the notification email was not sent. Please tell the person yourself.');
+      } else {
+        toast.success(`Request ${action === 'approve' ? 'approved' : 'denied'} successfully`);
+      }
       fetchData(); // Refresh list
     } catch (error: any) {
       toast.error(error.message);
@@ -460,6 +510,26 @@ export default function AdminPage() {
       setIsSyncingCalendar(false);
     }
   };
+
+  const handleDeleteDocument = async (documentId: string) => {
+    try {
+      // F-06: Delegate to server-side API for auth-enforced cascade delete.
+      const res = await fetch('/api/admin/delete-document', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ documentId }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || 'Delete failed');
+
+      if (data?.warning) toast.warning(data.warning);
+      fetchData();
+    } catch (error: any) {
+      toast.error(error.message || 'Delete failed');
+    }
+  };
+
+  const pendingRequests = requests.filter(r => r.status === 'pending');
 
   if (isInitialLoading) {
     return (
@@ -535,10 +605,10 @@ export default function AdminPage() {
                     <Button variant="outline" asChild>
                       <span>Browse Files</span>
                     </Button>
-                    <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} accept={ALLOWED_FILE_TYPES.join(',')} />
+                    <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} disabled={isUploading} accept={ALLOWED_FILE_TYPES.join(',')} />
                   </label>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Allowed: PDF, DOC, DOCX, TXT (max 10MB)
+                    Allowed: PDF, TXT (max 10MB)
                   </p>
                   {uploadError && (
                     <p className="mt-2 text-sm text-destructive">{uploadError}</p>
@@ -605,11 +675,12 @@ export default function AdminPage() {
                         </div>
                       </div>
                       <Button
-                        onClick={() => router.push('/auth/request-admin')}
+                        onClick={() => document.getElementById('pending-requests')?.scrollIntoView({ behavior: 'smooth' })}
+                        disabled={pendingRequests.length === 0}
                         variant="outline"
-                        className="w-full bg-background border-border hover:bg-muted text-foreground mt-4"
+                        className="w-full bg-background border-border hover:bg-muted text-foreground hover:text-foreground mt-4"
                       >
-                        View Pending Requests ({requests.length})
+                        View Pending Requests ({pendingRequests.length})
                       </Button>
                     </CardContent>
                   </Card>
@@ -654,8 +725,8 @@ export default function AdminPage() {
               )}
 
               {/* Access Requests Management (Super Admin ONLY) */}
-              {userEmail === SUPER_ADMIN && requests.some(r => r.status === 'pending') && (
-                <section className="rounded-xl border border-destructive/20 bg-destructive/5 p-6 shadow-sm overflow-hidden relative">
+              {userEmail === SUPER_ADMIN && pendingRequests.length > 0 && (
+                <section id="pending-requests" className="scroll-mt-24 rounded-xl border border-destructive/20 bg-destructive/5 p-6 shadow-sm overflow-hidden relative">
                   <div className="absolute top-0 right-0 p-3 opacity-10">
                     <UserPlus className="h-24 w-24" />
                   </div>
@@ -672,7 +743,7 @@ export default function AdminPage() {
                   </div>
 
                   <div className="space-y-4 relative z-10">
-                    {requests.filter(r => r.status === 'pending').map((req) => (
+                    {pendingRequests.map((req) => (
                       <Card key={req.id} className="border-border/50 bg-background/50 backdrop-blur-sm">
                         <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                           <div className="space-y-1">
@@ -747,6 +818,12 @@ export default function AdminPage() {
                             Loading documents...
                           </td>
                         </tr>
+                      ) : docsLoadFailed ? (
+                        <tr>
+                          <td colSpan={5} role="alert" className="p-6 text-center text-sm text-destructive">
+                            Documents could not be loaded. Please refresh the page.
+                          </td>
+                        </tr>
                       ) : documents.length === 0 ? (
                         <tr>
                           <td colSpan={5} className="p-6 text-center text-sm text-muted-foreground">
@@ -762,6 +839,11 @@ export default function AdminPage() {
                                 {doc.title}
                               </span>
                             </div>
+                            {doc.error_message && (
+                              <p className="mt-1 max-w-sm break-words pl-8 text-xs text-destructive">
+                                {doc.error_message}
+                              </p>
+                            )}
                           </td>
                           <td className="px-6 py-4 text-sm text-muted-foreground">
                             {doc.category}
@@ -850,7 +932,7 @@ export default function AdminPage() {
                       </span>
                     </div>
                     <div
-                      className="prose prose-sm max-w-none text-muted-foreground"
+                      className="chat-message-content prose prose-sm max-w-none text-muted-foreground"
                       dangerouslySetInnerHTML={{ __html: testAnswer }}
                     />
                   </div>
@@ -878,7 +960,7 @@ export default function AdminPage() {
                     <FileText className="h-4 w-4" />
                     <span className="text-sm font-medium">Documents</span>
                   </div>
-                  <p className="text-3xl font-bold text-foreground">{documents.filter(d => d.status === 'indexed').length}</p>
+                  <p className="text-3xl font-bold text-foreground">{docsLoadFailed ? "N/A" : documents.filter(d => d.status === 'indexed').length}</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Indexed documents
                   </p>
@@ -906,7 +988,7 @@ export default function AdminPage() {
                 </div>
                 <ul className="space-y-3">
                   {topQuestionsList.length === 0 ? (
-                    <li className="text-sm text-muted-foreground">No queries yet.</li>
+                    <li className="text-sm text-muted-foreground">No questions this week.</li>
                   ) : topQuestionsList.map((item, index) => (
                     <li
                       key={index}
@@ -937,8 +1019,10 @@ export default function AdminPage() {
                   </h3>
                 </div>
                 <ul className="space-y-3">
-                  {documents.length === 0 ? (
-                    <li className="text-sm text-muted-foreground">No documents yet.</li>
+                  {docsLoadFailed ? (
+                    <li className="text-sm text-destructive">Documents could not be loaded.</li>
+                  ) : documents.length === 0 ? (
+                    <li className="text-sm text-muted-foreground">{isLoadingDocs ? "Loading documents..." : "No documents yet."}</li>
                   ) : documents.map((doc, index) => (
                     <li key={index} className="flex items-center justify-between">
                       <span className="text-sm text-foreground truncate max-w-[160px]">
@@ -972,21 +1056,7 @@ export default function AdminPage() {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={async () => {
-                // F-06: Delegate to server-side API for auth-enforced cascade delete.
-                const res = await fetch('/api/admin/delete-document', {
-                  method: 'DELETE',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ documentId: docToDelete?.id }),
-                });
-                setDocToDelete(null);
-                if (res.ok) {
-                  fetchData();
-                } else {
-                  const { error } = await res.json();
-                  toast.error(error || 'Delete failed');
-                }
-              }}
+              onClick={() => handleDeleteDocument(docToDelete?.id)}
             >
               Delete
             </AlertDialogAction>

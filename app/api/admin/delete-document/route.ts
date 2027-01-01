@@ -43,6 +43,7 @@ export async function DELETE(req: Request) {
     if (deleteError) throw deleteError;
 
     // 5. Best-effort: remove file from storage
+    let storageFailed = false;
     if (doc.file_url) {
       try {
         const url = new URL(doc.file_url);
@@ -51,15 +52,31 @@ export async function DELETE(req: Request) {
         const idx = url.pathname.indexOf(prefix);
         if (idx !== -1) {
           const storagePath = decodeURIComponent(url.pathname.slice(idx + prefix.length));
-          await supabaseAdmin.storage.from('documents').remove([storagePath]);
+          const { error: storageError } = await supabaseAdmin.storage.from('documents').remove([storagePath]);
+          if (storageError) {
+            storageFailed = true;
+            console.error('[delete-document] Storage removal failed:', storagePath, storageError);
+          }
         }
       } catch (storageErr) {
         // Non-fatal — DB record already gone, log and continue
-        console.warn('[delete-document] Storage removal failed:', storageErr);
+        storageFailed = true;
+        console.error('[delete-document] Storage removal failed:', doc.file_url, storageErr);
       }
     }
 
-    return NextResponse.json({ success: true });
+    // 6. Cached answers may quote the deleted document
+    const { error: cacheError } = await supabaseAdmin
+      .from('search_cache')
+      .delete()
+      .not('query_text', 'is', null);
+
+    if (cacheError) console.error('[delete-document] Cache clear failed:', cacheError);
+
+    return NextResponse.json({
+      success: true,
+      ...(storageFailed && { warning: 'Document deleted, but its file could not be removed from storage.' })
+    });
   } catch (error: any) {
     console.error('[delete-document]', error);
     const status = error.message?.startsWith('Unauthorized') ? 403 : 500;

@@ -1,18 +1,28 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { createAdminClient } from '@/lib/supabase/server';
-import { requireAdmin } from '@/lib/auth';
+import { ADMIN_EMAILS, requireAdmin } from '@/lib/auth';
+import { escapeHtml } from '@/lib/security';
 
 export async function POST(req: Request) {
   try {
+    // 1. Verify Authentication & RBAC using centralized utility
+    const admin = await requireAdmin();
+
+    // Admins approved through this route must not be able to approve others
+    if (!ADMIN_EMAILS.includes(admin.email ?? '')) {
+      return NextResponse.json({ error: 'Only the main administrator can manage access requests.' }, { status: 403 });
+    }
+
     const { requestId, action } = await req.json();
 
     if (!requestId || !action) {
       return NextResponse.json({ error: 'Missing requestId or action' }, { status: 400 });
     }
 
-    // 1. Verify Authentication & RBAC using centralized utility
-    await requireAdmin();
+    if (action !== 'approve' && action !== 'deny') {
+      return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
+    }
 
     // Use centralized admin client for all privileged operations
     const supabaseAdmin = createAdminClient();
@@ -29,7 +39,33 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Request not found' }, { status: 404 });
     }
 
-    // 3. Update Status
+    // 3. Grant Role if Approved, before the request is marked as approved
+    if (action === 'approve') {
+      const email = String(request.email).trim().toLowerCase();
+      let userId: string | undefined;
+
+      for (let page = 1; !userId; page++) {
+        const { data, error: listError } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 1000 });
+        if (listError) throw listError;
+        if (data.users.length === 0) break;
+        userId = data.users.find(u => u.email?.trim().toLowerCase() === email)?.id;
+      }
+
+      if (!userId) {
+        return NextResponse.json(
+          { error: `No account exists for ${request.email} yet. Create one in Supabase, then approve again.` },
+          { status: 409 }
+        );
+      }
+
+      const { error: roleError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+        app_metadata: { role: 'admin' }
+      });
+      if (roleError) throw roleError;
+      console.log(`[APPROVAL] Granted admin role to ${request.email}`);
+    }
+
+    // 4. Update Status
     const newStatus = action === 'approve' ? 'approved' : 'denied';
     const { error: updateError } = await supabaseAdmin
       .from('admin_access_requests')
@@ -38,22 +74,9 @@ export async function POST(req: Request) {
 
     if (updateError) throw updateError;
 
-    // 4. Send Email and Grant Role if Approved
+    // 5. Send Email if Approved. A failed email does not undo the approval.
     if (action === 'approve') {
-      // Find user and grant admin role
-      const { data: { users }, error: listError } = await supabaseAdmin.auth.admin.listUsers();
-      if (!listError && users) {
-        const user = users.find(u => u.email === request.email);
-        if (user) {
-          await supabaseAdmin.auth.admin.updateUserById(user.id, {
-            app_metadata: { role: 'admin' }
-          });
-          console.log(`[APPROVAL] Granted admin role to ${request.email}`);
-        } else {
-          console.warn(`[APPROVAL] User ${request.email} not found in Auth system yet. Role not granted.`);
-        }
-      }
-
+      let emailSent = false;
       const resendApiKey = process.env.RESEND_API_KEY;
       if (resendApiKey) {
         const resend = new Resend(resendApiKey);
@@ -67,7 +90,7 @@ export async function POST(req: Request) {
           html: `
             <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
               <h2 style="color: #059669; margin-bottom: 16px;">Welcome to the Admin Team!</h2>
-              <p style="color: #0f172a; font-size: 16px; font-weight: 500;">Hello ${request.name},</p>
+              <p style="color: #0f172a; font-size: 16px; font-weight: 500;">Hello ${escapeHtml(request.name)},</p>
               <p style="color: #64748b; font-size: 15px; line-height: 1.6;">
                 Great news! Your request for administrative access to the <strong>DIS Information Hub</strong> has been reviewed and <strong>approved</strong>.
               </p>
@@ -85,7 +108,7 @@ export async function POST(req: Request) {
 
               <div style="border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 32px;">
                 <p style="font-size: 12px; color: #94a3b8; text-align: center;">
-                  Internal system notification for ${request.email}. If you have any questions, please contact the system administrator.
+                  Internal system notification for ${escapeHtml(request.email)}. If you have any questions, please contact the system administrator.
                 </p>
               </div>
             </div>
@@ -95,17 +118,21 @@ export async function POST(req: Request) {
         if (sendError) {
           console.error('[APPROVAL] Resend Error:', sendError);
         } else {
+          emailSent = true;
           console.log('[APPROVAL] Acceptance email sent successfully:', data?.id);
         }
       } catch (err) {
         console.error('[APPROVAL] Failed to execute send call:', err);
       }
       }
+
+      return NextResponse.json({ success: true, status: newStatus, emailSent });
     }
 
     return NextResponse.json({ success: true, status: newStatus });
   } catch (error: any) {
     console.error('Error in manage-request API:', error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    const status = error.message?.startsWith('Unauthorized') ? 403 : 500;
+    return NextResponse.json({ error: error.message }, { status });
   }
 }

@@ -7,6 +7,7 @@ interface DocumentCardProps {
   description: string;
   category: string;
   uploadDate: string;
+  hasFile?: boolean;
   className?: string;
 }
 
@@ -24,6 +25,7 @@ export function DocumentCard({
   description,
   category,
   uploadDate,
+  hasFile = true,
   className,
 }: DocumentCardProps) {
   return (
@@ -61,10 +63,15 @@ export function DocumentCard({
           <Calendar className="h-4 w-4" />
           <span>{uploadDate}</span>
         </div>
-        <Button variant="outline" size="sm" className="gap-2 transition-all duration-300 hover:scale-105 hover:border-primary hover:bg-primary/5">
-          <Eye className="h-4 w-4" />
-          Preview
-        </Button>
+        {/* The whole card is a link, so this must not be a button of its own */}
+        {hasFile && (
+          <Button asChild variant="outline" size="sm" className="gap-2 transition-all duration-300 hover:scale-105 hover:border-primary hover:bg-primary/5 hover:text-foreground">
+            <span>
+              <Eye className="h-4 w-4" />
+              Preview
+            </span>
+          </Button>
+        )}
       </div>
     </div>
   );

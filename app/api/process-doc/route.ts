@@ -395,65 +395,142 @@ function splitSectionIntoChunks(content: string): string[] {
 
 export const runtime = 'nodejs';
 
+type AdminClient = ReturnType<typeof createAdminClient>;
+
+/**
+ * Updates a document's status and error_message. Supabase returns errors
+ * instead of throwing, and rejects the whole update if the error_message
+ * column does not exist, so a failed update is retried with status alone.
+ */
+async function setDocumentStatus(
+  supabase: AdminClient,
+  documentId: string,
+  status: 'indexed' | 'error',
+  errorMessage: string | null = null
+): Promise<boolean> {
+  const { error } = await supabase
+    .from('documents')
+    .update({ status, error_message: errorMessage })
+    .eq('id', documentId);
+  if (!error) return true;
+
+  console.warn(`[process-doc] status update failed, retrying without error_message doc=${documentId} error=${error.message}`);
+  const { error: retryError } = await supabase.from('documents').update({ status }).eq('id', documentId);
+  if (retryError) {
+    console.error(`[process-doc] could not set status=${status} doc=${documentId} error=${retryError.message}`);
+    return false;
+  }
+  return true;
+}
+
+/** Removes a document's chunks and sections (chunks reference sections). */
+async function deleteDocumentIndex(supabase: AdminClient, documentId: string) {
+  for (const table of ['document_chunks', 'document_sections']) {
+    const { error } = await supabase.from(table).delete().eq('document_id', documentId);
+    if (error) throw error;
+  }
+}
+
+/** True only for public files in this project's own `documents` bucket. */
+function isOwnDocumentUrl(fileUrl: string): boolean {
+  if (!isUrlSafe(fileUrl)) return false;
+  const url = new URL(fileUrl);
+  return (
+    url.origin === new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin &&
+    url.pathname.startsWith('/storage/v1/object/public/documents/')
+  );
+}
+
+/** Decodes a text file as UTF-8, or as EUC-KR (older Korean Windows files). */
+function decodeText(buffer: Buffer): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+  } catch {
+    // Mostly valid UTF-8 with a few damaged bytes must not be read as Korean
+    const utf8 = new TextDecoder('utf-8').decode(buffer);
+    const eucKr = new TextDecoder('euc-kr').decode(buffer);
+    const damage = (s: string) => s.split('\uFFFD').length;
+    return damage(utf8) <= damage(eucKr) ? utf8 : eucKr;
+  }
+}
+
 export async function POST(req: NextRequest) {
-  // Apply rate limiting: 3 requests per hour for document processing
-  const { success, reset } = rateLimit(req, { limit: 3, windowMs: 3600 * 1000 });
-  if (!success) {
-    return NextResponse.json(
-      { error: 'Too many document processing requests. Please try again later.' },
-      { 
-        status: 429,
-        headers: { 'Retry-After': Math.ceil((reset - Date.now()) / 1000).toString() }
-      }
-    );
+  // 1. Verify Authentication & RBAC before anything that can change a document
+  try {
+    await requireAdmin();
+  } catch (error: any) {
+    const status = error.message?.startsWith('Unauthorized') ? 403 : 500;
+    return NextResponse.json({ error: error.message }, { status });
   }
 
   let documentId: string | undefined;
+  let indexStarted = false;
 
   try {
-    // 1. Verify Authentication & RBAC using centralized utility
-    await requireAdmin();
+    const body = await req.json().catch(() => null);
+    documentId = body?.documentId;
+    const fileUrl = body?.fileUrl;
+
+    if (!documentId) {
+      return NextResponse.json({ error: 'Missing documentId or fileUrl' }, { status: 400 });
+    }
+    const docId = documentId;
+
+    // 2. Initialize Admin Client for privileged operations
+    const supabase = createAdminClient();
+
+    const fail = async (message: string, status: number, headers?: HeadersInit) => {
+      await setDocumentStatus(supabase, docId, 'error', message);
+      return NextResponse.json({ error: message }, { status, headers });
+    };
+
+    // Apply rate limiting: 3 requests per hour for document processing
+    const { success, reset } = rateLimit(req, { limit: 20, windowMs: 3600 * 1000 });
+    if (!success) {
+      return await fail('Too many document processing requests. Please try again later.', 429, {
+        'Retry-After': Math.ceil((reset - Date.now()) / 1000).toString()
+      });
+    }
+
+    if (!fileUrl) {
+      return await fail('Missing documentId or fileUrl', 400);
+    }
+
+    // 3. SSRF Protection: only fetch files from this project's own storage
+    if (!isOwnDocumentUrl(fileUrl)) {
+      return await fail('Invalid or unsafe fileUrl provided', 400);
+    }
 
     // Require the lib entry directly. The package's main `index.js` contains a
     // debug block that reads './test/data/05-versions-space.pdf' when
     // `module.parent` is null (true under the Next.js bundler), which throws
     // ENOENT in production and hangs uploads. The lib entry is the parser only.
     const pdfParse = require('pdf-parse/lib/pdf-parse.js');
-    const body = await req.json();
-    documentId = body.documentId;
-    const fileUrl = body.fileUrl;
-
-    if (!documentId || !fileUrl) {
-      return NextResponse.json({ error: 'Missing documentId or fileUrl' }, { status: 400 });
-    }
-
-    // 2. SSRF Protection: Validate the fileUrl using shared utility
-    if (!isUrlSafe(fileUrl)) {
-      return NextResponse.json({ error: 'Invalid or unsafe fileUrl provided' }, { status: 400 });
-    }
-
-    // 3. Initialize Admin Client for privileged operations
-    const supabase = createAdminClient();
 
     const hfToken = process.env.HF_ACCESS_TOKEN;
     if (!hfToken) {
-      await supabase.from('documents').update({ status: 'error' }).eq('id', documentId);
-      return NextResponse.json({ error: 'Missing HF_ACCESS_TOKEN' }, { status: 500 });
+      return await fail('Missing HF_ACCESS_TOKEN', 500);
     }
     const hf = new HfInference(hfToken);
 
     const _t0 = Date.now();
     // 1. Download file
     console.log(`[process-doc] stage=fetch-start doc=${documentId} url=${fileUrl} t=${Date.now() - _t0}ms`);
-    const response = await fetch(fileUrl);
+    const response = await fetch(fileUrl, { redirect: 'error' });
+    if (!response.ok) throw new Error(`Could not download the file (status ${response.status})`);
     const contentType = response.headers.get('content-type') || '';
     const arrayBuffer = await response.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
     console.log(`[process-doc] stage=fetch-done status=${response.status} bytes=${buffer.length} contentType=${contentType} t=${Date.now() - _t0}ms`);
 
     let text = '';
-    // Detect PDF by content-type OR URL extension
-    const isPdf = contentType.includes('application/pdf') || fileUrl.toLowerCase().includes('.pdf');
+    // Storage reports whatever type the uploader's browser sent, which can be
+    // empty or generic, so the file extension counts as well.
+    const extension = new URL(fileUrl).pathname.split('.').pop()?.toLowerCase();
+    const isPdf = contentType.includes('application/pdf') || extension === 'pdf';
+    if (!isPdf && extension !== 'txt') {
+      return await fail('Unsupported file type. Please upload a PDF or a plain text (.txt) file.', 400);
+    }
 
     if (isPdf) {
       console.log(`[process-doc] stage=pdf-parse-start bytes=${buffer.length} t=${Date.now() - _t0}ms`);
@@ -461,25 +538,29 @@ export async function POST(req: NextRequest) {
       text = data.text;
       console.log(`[process-doc] stage=pdf-parse-done chars=${text.length} t=${Date.now() - _t0}ms`);
     } else {
-      text = buffer.toString('utf-8');
+      text = decodeText(buffer);
       console.log(`[process-doc] stage=text-decode chars=${text.length} t=${Date.now() - _t0}ms`);
     }
 
+    // Postgres text columns reject NUL characters.
+    text = text.replace(/\0/g, '');
+
     if (!text || text.trim().length === 0) {
-      await supabase.from('documents').update({ status: 'error', error_message: 'No text extracted from file' }).eq('id', documentId);
-      return NextResponse.json({ error: 'No text extracted from file' }, { status: 400 });
+      return await fail('No text extracted from file', 400);
     }
 
     // 2. Structure-aware ingestion (Stage 3):
     //    Stage 2 parser -> bounded sections -> child chunks -> embeddings.
-    //    The parser functions above are unchanged (Stage 2 is frozen).
     console.log(`[process-doc] stage=extract-start chars=${text.length} t=${Date.now() - _t0}ms`);
     const sections = extractDocumentStructure(text);
     console.log(`[process-doc] stage=extract-done sections=${sections.length} t=${Date.now() - _t0}ms`);
     if (sections.length === 0) {
-      await supabase.from('documents').update({ status: 'error', error_message: 'Parser produced no sections' }).eq('id', documentId);
-      return NextResponse.json({ error: 'Parser produced no sections' }, { status: 400 });
+      return await fail('Parser produced no sections', 400);
     }
+
+    // Clear rows from an earlier run so the document is never indexed twice.
+    indexStarted = true;
+    await deleteDocumentIndex(supabase, docId);
 
     // 2a. Insert parent sections. summary is nullable by design; AI summaries
     //     are deferred to a later stage (no LLM calls during ingestion).
@@ -543,20 +624,30 @@ export async function POST(req: NextRequest) {
     }
 
     // 3. Update parent document status
-    await supabase.from('documents').update({ status: 'indexed' }).eq('id', documentId);
+    if (!(await setDocumentStatus(supabase, docId, 'indexed'))) {
+      throw new Error('Could not mark the document as indexed');
+    }
     console.log(`[process-doc] Document ${documentId} indexed successfully`);
+
+    // 4. Cached answers were written without this document, so clear them
+    const { error: cacheError } = await supabase.from('search_cache').delete().not('query_text', 'is', null);
+    if (cacheError) console.error(`[process-doc] could not clear search_cache error=${cacheError.message}`);
 
     return NextResponse.json({ success: true, processedChunks: childChunks.length, sections: sections.length });
   } catch (error: any) {
     console.error(`[process-doc] stage=catch doc=${documentId} t=${Date.now()} error=${error?.message ?? error}`);
-    // Always try to mark the document as errored with the actual error message
+    const message = (error?.message ?? String(error)).slice(0, 500);
+    // Always try to mark the document as errored with the actual error message,
+    // and remove anything that was only partly written
     if (documentId) {
       try {
         const supabase = createAdminClient();
-        const errMsg = (error?.message ?? String(error)).slice(0, 500);
-        await supabase.from('documents').update({ status: 'error', error_message: errMsg }).eq('id', documentId);
-      } catch (_) { }
+        await setDocumentStatus(supabase, documentId, 'error', message);
+        if (indexStarted) await deleteDocumentIndex(supabase, documentId);
+      } catch (cleanupError: any) {
+        console.error(`[process-doc] cleanup failed doc=${documentId} error=${cleanupError?.message ?? cleanupError}`);
+      }
     }
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

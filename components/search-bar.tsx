@@ -63,6 +63,7 @@ export function SearchBar({
           value={query}
           onChange={handleInputChange}
           placeholder={placeholder}
+          aria-label="Ask a question"
           maxLength={MAX_QUERY_LENGTH}
           autoComplete="off"
           className={`flex-1 bg-transparent px-3 text-foreground placeholder:text-muted-foreground focus:outline-none ${

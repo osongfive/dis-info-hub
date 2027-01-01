@@ -55,12 +55,12 @@ export default function RequestAdminPage() {
             Your application for admin access has been sent to the system administrator. 
             You will receive an email once your request has been reviewed.
           </p>
-          <Link href="/auth/login" className="mt-8 inline-block">
-            <Button variant="outline" className="gap-2">
+          <Button asChild variant="outline" className="mt-8 gap-2">
+            <Link href="/auth/login">
               <ArrowLeft className="h-4 w-4" />
               Back to Login
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
       </div>
     )
@@ -94,7 +94,7 @@ export default function RequestAdminPage() {
         <Card className="border-border shadow-xl overflow-hidden">
           <div className="bg-primary/5 border-b border-border p-4 flex items-center gap-3">
             <ShieldAlert className="h-5 w-5 text-primary" />
-            <p className="text-xs font-medium text-primary-foreground/80 dark:text-primary/90">
+            <p className="text-xs font-medium text-primary/90">
               Only authorized staff members should request access.
             </p>
           </div>

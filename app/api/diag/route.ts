@@ -1,6 +1,13 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/auth';
 
 export async function GET() {
+  try {
+    await requireAdmin();
+  } catch {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+  }
+
   const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   
   const diagnostics: any = {

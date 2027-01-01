@@ -10,12 +10,14 @@ interface ChatMessageProps {
   role: "user" | "assistant";
   content: string;
   summary?: string;
+  pending?: boolean;
+  error?: boolean;
 }
 
 // Sanitize HTML content to prevent XSS attacks
 function sanitizeHtml(html: string): string {
   return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: ["p", "strong", "em", "ul", "ol", "li", "br", "span", "a", "h1", "h2", "h3", "h4", "blockquote", "code", "pre"],
+    ALLOWED_TAGS: ["p", "strong", "em", "ul", "ol", "li", "br", "span", "a", "h1", "h2", "h3", "h4", "blockquote", "code", "pre", "table", "thead", "tbody", "tr", "th", "td"],
     ALLOWED_ATTR: ["href", "target", "rel", "class"],
     // Force all links to open in new tab with security attributes
     FORBID_TAGS: ["script", "iframe", "object", "embed", "form", "input"],
@@ -23,21 +25,25 @@ function sanitizeHtml(html: string): string {
   });
 }
 
-export function ChatMessage({ role, content, summary }: ChatMessageProps) {
+export function ChatMessage({ role, content, summary, pending, error }: ChatMessageProps) {
   const isUser = role === "user";
 
   // F-03: Per-message feedback state
   const [feedbackGiven, setFeedbackGiven] = useState<'positive' | 'negative' | null>(null);
+  const [feedbackSent, setFeedbackSent] = useState(false);
 
   const handleFeedback = async (rating: 'positive' | 'negative') => {
     setFeedbackGiven(rating);
     try {
-      await fetch('/api/feedback', {
+      const response = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ rating, preview: content.slice(0, 300) }),
       });
+      if (!response.ok) throw new Error(`Status ${response.status}`);
+      setFeedbackSent(true);
     } catch (e) {
+      setFeedbackGiven(null);
       console.error('[feedback] Failed to submit:', e);
     }
   };
@@ -70,7 +76,7 @@ export function ChatMessage({ role, content, summary }: ChatMessageProps) {
             : "border border-border bg-card"
         )}
       >
-        {!isUser && (
+        {!isUser && !error && (
           <div className="mb-2.5">
             <Badge variant="outline" className="text-[9px] uppercase tracking-widest font-bold opacity-70">
               AI-generated response
@@ -91,7 +97,7 @@ export function ChatMessage({ role, content, summary }: ChatMessageProps) {
           )}
           dangerouslySetInnerHTML={{ __html: safeContent }}
         />
-        {!isUser && (
+        {!isUser && !pending && !error && (
           <div className="mt-3 border-t border-border/40 pt-3">
             <p className="text-[10px] text-muted-foreground/70 italic">
               Always verify this answer by reading the source document.
@@ -121,7 +127,7 @@ export function ChatMessage({ role, content, summary }: ChatMessageProps) {
               >
                 <ThumbsDown className="h-3.5 w-3.5" />
               </button>
-              {feedbackGiven && (
+              {feedbackSent && (
                 <span className="text-[10px] text-muted-foreground/60">Thanks!</span>
               )}
             </div>

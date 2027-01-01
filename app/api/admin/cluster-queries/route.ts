@@ -65,12 +65,16 @@ ${uniqueQueries.join('\n')}`;
     // 2. Update Cache
     await supabase.from('analytics_cache').upsert({
       key: 'top_questions',
-      data: { clusters }
+      data: { clusters },
+      updated_at: new Date().toISOString()
     }, { onConflict: 'key' });
 
     return NextResponse.json({ clusters });
   } catch (error: any) {
     console.error('[cluster-queries] Error:', error);
+    if (error.message?.startsWith('Unauthorized')) {
+      return NextResponse.json({ error: error.message }, { status: 403 });
+    }
     return NextResponse.json({ error: 'Failed to cluster queries' }, { status: 500 });
   }
 }

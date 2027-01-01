@@ -10,10 +10,9 @@ export const ADMIN_EMAILS = ["osongfivestar@gmail.com"];
 export function checkIsAdmin(user: any): boolean {
   if (!user) return false;
   
-  const userRole = 
-    (user.app_metadata?.role as string) || 
-    (user.user_metadata?.role as string);
-    
+  // Only app_metadata is trusted: users can edit their own user_metadata.
+  const userRole = user.app_metadata?.role;
+
   return ADMIN_EMAILS.includes(user.email ?? "") || userRole === "admin";
 }
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -9,7 +10,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
-import { Lock, ArrowLeft, CheckCircle2, ShieldCheck } from 'lucide-react'
+import { Lock, AlertCircle, CheckCircle2, ShieldCheck } from 'lucide-react'
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState('')
@@ -17,16 +18,24 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null)
   const [isSuccess, setIsSuccess] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [linkStatus, setLinkStatus] = useState<'checking' | 'valid' | 'invalid'>('checking')
   const router = useRouter()
 
   // Ensure we are in a reset-password context
   useEffect(() => {
     const supabase = createClient()
-    supabase.auth.onAuthStateChange(async (event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') {
         console.log('PASSWORD_RECOVERY event received')
       }
     })
+
+    supabase.auth.getUser().then(({ data: { user }, error }) => {
+      // A network failure says nothing about the link, so leave the form usable.
+      setLinkStatus(user || isAuthRetryableFetchError(error) ? 'valid' : 'invalid')
+    })
+
+    return () => subscription.unsubscribe()
   }, [])
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
@@ -77,11 +86,34 @@ export default function ResetPasswordPage() {
           <p className="mt-2 text-muted-foreground">
             Your password has been reset successfully. Redirecting you to login...
           </p>
-          <Link href="/auth/login" className="mt-8 inline-block">
-            <Button className="gap-2">
+          <Button asChild className="mt-8 gap-2">
+            <Link href="/auth/login">
               Sign In Now
-            </Button>
-          </Link>
+            </Link>
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  if (linkStatus === 'invalid') {
+    return (
+      <div className="flex min-h-svh w-full flex-col items-center justify-center bg-muted/30 p-6 md:p-10">
+        <div className="w-full max-w-md text-center">
+          <div className="mb-6 flex justify-center">
+            <div className="rounded-full bg-destructive/10 p-3">
+              <AlertCircle className="h-10 w-10 text-destructive" />
+            </div>
+          </div>
+          <h1 className="text-2xl font-bold text-foreground">This link is invalid or has expired</h1>
+          <p className="mt-2 text-muted-foreground">
+            Please request a new password reset link.
+          </p>
+          <Button asChild className="mt-8">
+            <Link href="/auth/forgot-password">
+              Request New Link
+            </Link>
+          </Button>
         </div>
       </div>
     )
@@ -92,7 +124,7 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
           <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-TOKsutbVosrZUWb3zKaGAcLVZ6jufQ.png"
+            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-TOKsutbVosrZUWb3zKaGAcLVX6jufQ.png"
             alt="Daegu International School"
             width={70}
             height={70}
@@ -155,7 +187,7 @@ export default function ResetPasswordPage() {
                 <Button 
                   type="submit" 
                   className="w-full font-medium" 
-                  disabled={isLoading}
+                  disabled={isLoading || linkStatus === 'checking'}
                 >
                   {isLoading ? 'Updating...' : 'Update Password'}
                 </Button>

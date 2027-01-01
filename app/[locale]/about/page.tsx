@@ -51,7 +51,12 @@ const forAdmins = [
   "Analytics on most asked questions",
 ];
 
-export default function AboutPage() {
+export default async function AboutPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
@@ -128,12 +133,12 @@ export default function AboutPage() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/search">
-                  <Button className="gap-2">
+                <Button asChild className="gap-2">
+                  <Link href="/search">
                     Start Searching
                     <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
 
               {/* For Admins */}
@@ -153,12 +158,12 @@ export default function AboutPage() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/admin">
-                  <Button variant="outline" className="gap-2">
+                <Button asChild variant="outline" className="gap-2">
+                  <Link href={`/${locale}/admin`}>
                     Access Dashboard
                     <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -175,12 +180,12 @@ export default function AboutPage() {
               information you need in seconds.
             </p>
             <div className="mt-8">
-              <Link href="/search">
-                <Button size="lg" className="gap-2">
+              <Button asChild size="lg" className="gap-2">
+                <Link href="/search">
                   Ask a Question
                   <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
         </section>

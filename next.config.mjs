@@ -36,9 +36,7 @@ const nextConfig = {
       },
     ];
   },
-  experimental: {
-    allowedDevOrigins: ['127.0.2.2'],
-  },
+  allowedDevOrigins: ['127.0.2.2'],
 }
 
 

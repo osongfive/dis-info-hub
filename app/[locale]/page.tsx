@@ -195,12 +195,12 @@ export default function HomePage() {
             </div>
 
             <div className="mt-10 text-center">
-              <Link href="/search">
-                <Button size="lg" className="gap-2 transition-all duration-300 hover:scale-105 hover:shadow-lg">
+              <Button asChild size="lg" className="gap-2 transition-all duration-300 hover:scale-105 hover:shadow-lg">
+                <Link href="/search">
                   Ask Your Question
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
         </section>
@@ -216,17 +216,17 @@ export default function HomePage() {
               information you need in seconds.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-              <Link href="/search">
-                <Button size="lg" className="gap-2 transition-all duration-300 hover:scale-105 hover:shadow-lg">
+              <Button asChild size="lg" className="gap-2 transition-all duration-300 hover:scale-105 hover:shadow-lg">
+                <Link href="/search">
                   Start Searching
                   <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link href="/documents">
-                <Button variant="outline" size="lg" className="transition-all duration-300 hover:scale-105 hover:shadow-md hover:border-primary hover:bg-primary/5">
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="transition-all duration-300 hover:scale-105 hover:shadow-md hover:border-primary hover:bg-primary/5 hover:text-foreground">
+                <Link href="/documents">
                   Browse Documents
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
         </section>
