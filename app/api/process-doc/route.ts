@@ -282,7 +282,10 @@ function splitOversizedSection(section: DocumentSection): DocumentSection[] {
  * Algorithm:
  *  1. Split text into lines.
  *  2. Walk line by line; when a heading is detected via isHeadingLine(),
- *     flush the current content buffer and start a new section.
+ *     start a new section. The heading line also stays in the section's
+ *     content, because only content is searched and numbered rules or dates
+ *     ("2. Hats are not allowed") look like headings. Headings in a row with
+ *     no text between them share one section.
  *  3. Track a breadcrumb stack using keyword-based depth (headingDepth())
  *     to produce nested heading_paths like:
  *       "Student Handbook → Attendance → Excused Absences"
@@ -297,33 +300,39 @@ export function extractDocumentStructure(text: string): DocumentSection[] {
   const lines = text.replace(/\r\n/g, '\n').split('\n');
 
   const sections: DocumentSection[] = [];
-  const headingStack: string[] = []; // breadcrumb entries, one per depth level
+  const headingStack: string[] = []; // breadcrumb entries
+  const depthStack: number[] = [];   // depth of each breadcrumb entry
   let currentContent: string[] = [];
+  let currentPath = 'Introduction';
+  let hasBody = false; // the current section has text besides headings
 
   const flushSection = () => {
     const content = currentContent.join('\n').trim();
-    if (!content) return;
-    const heading_path =
-      headingStack.length > 0 ? headingStack.join(' → ') : 'Introduction';
-    sections.push({ heading_path, content });
+    if (content) sections.push({ heading_path: currentPath, content });
     currentContent = [];
+    hasBody = false;
   };
 
   for (const rawLine of lines) {
     const line = rawLine.trimEnd();
 
     if (isHeadingLine(line)) {
-      flushSection();
-
       const trimmed = line.trim();
       const depth = headingDepth(trimmed);
+      const previousDepth = depthStack[depthStack.length - 1] ?? 0;
+      if (hasBody || depth > previousDepth) flushSection();
 
       // Pop the stack down to the parent level of this heading
-      while (headingStack.length >= depth) {
+      while (depthStack.length > 0 && depthStack[depthStack.length - 1] >= depth) {
+        depthStack.pop();
         headingStack.pop();
       }
+      depthStack.push(depth);
       headingStack.push(trimmed);
+      if (currentContent.length === 0) currentPath = headingStack.join(' → ');
+      currentContent.push(trimmed);
     } else {
+      if (line.trim()) hasBody = true;
       currentContent.push(line);
     }
   }

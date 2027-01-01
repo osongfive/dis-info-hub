@@ -38,7 +38,7 @@ The active ingestion path (`api/process-doc` POST) now uses the Stage 2 structur
 - **ALL-CAPS lines**: ≥ 3 letters, fully uppercase, no trailing `.,;:`.
 - **Title-Case lines**: 2–10 words, ≥ 60% capitalised, no trailing `.,;:`. A conservative table-row guard rejects lines where every word has ≤ 3 alpha chars (e.g. `9 10 11 12`, `Yes No N/A`); legitimate headings like `Academic Integrity Policy` always contain a longer word and are preserved.
 
-**2. Heading depth rules** — `headingDepth()` assigns a numeric depth; a breadcrumb stack pops to the parent level, producing `heading_path` strings like `Student Handbook → Attendance → Excused Absences`.
+**2. Heading depth rules** — `headingDepth()` assigns a numeric depth; a breadcrumb stack pops to the parent level, producing `heading_path` strings like `Student Handbook → Attendance → Excused Absences`. The heading line is also kept in the section's `content`, and headings in a row with no text between them share one section, so numbered rules and dates stay searchable.
 - Dotted numeric: component count — `1.`→1, `1.2`→2, `1.2.3`→3. `N)` → 1.
 - Parenthesised `(N)` / `(N.M)`: component count + 1 (sub-level) — `(1)`→2, `(1.2)`→3.
 - Korean `제N[counter]` → 1 (chapter-level divider).

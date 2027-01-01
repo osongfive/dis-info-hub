@@ -3,7 +3,7 @@
 ## RAG Pipeline (paused)
 Stages 2–4 are complete, validated, and deployed on branch `feat/semantic-parent-child-rag`.
 
-- **Stage 2**: Structure-aware parser (`extractDocumentStructure`) — frozen, validated.
+- **Stage 2**: Structure-aware parser (`extractDocumentStructure`) — changed January 2027 to keep heading lines in the content, which had been dropping numbered rules and list items.
 - **Stage 3**: `document_sections` schema + ingestion pipeline (sections → child chunks → embeddings).
 - **Stage 4**: Parent-child retrieval (top-50 child chunks → group by section → max-score → top-5 parent sections).
 

@@ -136,25 +136,35 @@ function extractDocumentStructure(text) {
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   const sections = [];
   const headingStack = [];
+  const depthStack = [];
   let currentContent = [];
+  let currentPath = 'Introduction';
+  let hasBody = false;
 
   const flushSection = () => {
     const content = currentContent.join('\n').trim();
-    if (!content) return;
-    const heading_path = headingStack.length > 0 ? headingStack.join(' \u2192 ') : 'Introduction';
-    sections.push({ heading_path, content });
+    if (content) sections.push({ heading_path: currentPath, content });
     currentContent = [];
+    hasBody = false;
   };
 
   for (const rawLine of lines) {
     const line = rawLine.trimEnd();
     if (isHeadingLine(line)) {
-      flushSection();
       const trimmed = line.trim();
       const depth = headingDepth(trimmed);
-      while (headingStack.length >= depth) headingStack.pop();
+      const previousDepth = depthStack[depthStack.length - 1] ?? 0;
+      if (hasBody || depth > previousDepth) flushSection();
+      while (depthStack.length > 0 && depthStack[depthStack.length - 1] >= depth) {
+        depthStack.pop();
+        headingStack.pop();
+      }
+      depthStack.push(depth);
       headingStack.push(trimmed);
+      if (currentContent.length === 0) currentPath = headingStack.join(' \u2192 ');
+      currentContent.push(trimmed);
     } else {
+      if (line.trim()) hasBody = true;
       currentContent.push(line);
     }
   }
