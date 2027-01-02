@@ -15,9 +15,12 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 
+const focusElement = (element: HTMLElement | null) => element?.focus();
+
 export function PrivacyRightsForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isAnother, setIsAnother] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -43,9 +46,9 @@ export function PrivacyRightsForm() {
       }
 
       setIsSubmitted(true);
-      toast.success("Privacy request submitted successfully.");
+      toast.success(<span lang="en">Privacy request submitted successfully.</span>);
     } catch (error) {
-      toast.error("Failed to submit request. Please try again or email info@dis.sc.kr directly.");
+      toast.error(<span lang="en">Failed to submit request. Please try again or email info@dis.sc.kr directly.</span>);
     } finally {
       setIsSubmitting(false);
     }
@@ -53,15 +56,18 @@ export function PrivacyRightsForm() {
 
   if (isSubmitted) {
     return (
-      <div className="rounded-xl border border-green-200 bg-green-50 p-8 text-center dark:border-green-900/30 dark:bg-green-900/10">
-        <h3 className="mb-2 text-xl font-bold text-green-800 dark:text-green-400">Request Received</h3>
-        <p className="text-green-700 dark:text-green-500">
+      <div className="rounded-xl border border-success/40 p-6 sm:p-8">
+        <h3 tabIndex={-1} ref={focusElement} className="outline-none mb-2 text-xl font-bold text-success">Request Received</h3>
+        <p>
           Your request has been received. DIS will respond within 10 business days as per PIPA. For tech support: 2029jalee@dis.sc.kr.
         </p>
         <Button 
           variant="outline" 
-          className="mt-6 border-green-200 text-green-700 hover:bg-green-100 hover:text-green-700 dark:border-green-900/50 dark:text-green-400"
-          onClick={() => setIsSubmitted(false)}
+          className="mt-6"
+          onClick={() => {
+            setIsSubmitted(false);
+            setIsAnother(true);
+          }}
         >
           Submit Another Request
         </Button>
@@ -70,11 +76,11 @@ export function PrivacyRightsForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8">
+    <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="name">Full Name</Label>
-          <Input id="name" name="name" placeholder="John Doe" required />
+          <Input id="name" name="name" placeholder="John Doe" autoFocus={isAnother} required />
         </div>
         <div className="space-y-2">
           <Label htmlFor="email">Email Address</Label>
@@ -85,10 +91,10 @@ export function PrivacyRightsForm() {
       <div className="space-y-2">
         <Label htmlFor="requestType">Request Type</Label>
         <Select name="requestType" required>
-          <SelectTrigger id="requestType">
+          <SelectTrigger id="requestType" className="w-full">
             <SelectValue placeholder="Select a request type" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent lang="en">
             <SelectItem value="access">Access my data</SelectItem>
             <SelectItem value="correct">Correct my data</SelectItem>
             <SelectItem value="delete">Delete my data</SelectItem>
@@ -121,10 +127,10 @@ export function PrivacyRightsForm() {
         {isSubmitting ? "Submitting..." : "Submit Privacy Request"}
       </Button>
       
-      <div className="mt-8 border-t border-border pt-6 text-[12px] text-muted-foreground leading-relaxed">
+      <div className="mt-8 border-t border-border pt-5 text-sm text-muted-foreground">
         <p>
-          You may also contact the PIPC directly at <a href="https://www.pipc.go.kr" target="_blank" className="text-primary hover:underline">www.pipc.go.kr</a> 
-          or the KISA Infringement Report Centre at <a href="https://privacy.kisa.or.kr" target="_blank" className="text-primary hover:underline">privacy.kisa.or.kr</a> 
+          You may also contact the PIPC directly at <a href="https://www.pipc.go.kr" target="_blank" rel="noreferrer" className="text-foreground underline">www.pipc.go.kr</a> 
+          or the KISA Infringement Report Centre at <a href="https://privacy.kisa.or.kr" target="_blank" rel="noreferrer" className="text-foreground underline">privacy.kisa.or.kr</a> 
           (Tel: 118).
         </p>
       </div>

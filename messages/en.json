@@ -1,0 +1,201 @@
+{
+  "site": {
+    "name": "DIS Information Hub",
+    "school": "Daegu International School",
+    "description": "Ask a question about Daegu International School and get an answer from the school’s own documents, in English or Korean."
+  },
+  "nav": {
+    "label": "Main",
+    "skip": "Skip to content",
+    "ask": "Ask a question",
+    "documents": "Documents",
+    "about": "About",
+    "switchLanguage": "한국어",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "dashboard": "Admin dashboard",
+    "signIn": "Admin sign in",
+    "signOut": "Sign out"
+  },
+  "footer": {
+    "legal": "Privacy and terms",
+    "pages": "On this site",
+    "address": "22, Palgong-ro 50-gil, Dong-gu, Daegu",
+    "support": "Website help",
+    "privacy": "Privacy policy",
+    "rights": "See, correct or delete your data",
+    "terms": "Terms of service",
+    "ai": "This service uses AI. Data may be processed outside Korea, in the United States."
+  },
+  "notice": {
+    "label": "Privacy notice",
+    "text": "We collect your questions to answer you and improve this service, and your IP address to keep it secure. Data may be processed in the United States. Questions are kept for up to 12 months.",
+    "policy": "Privacy policy",
+    "accept": "Got it"
+  },
+  "home": {
+    "title": "How can we help?",
+    "lede": "Answers from DIS documents, in English or Korean.",
+    "placeholder": "Ask about schedules, uniforms, credits or health",
+    "inputLabel": "Ask a question",
+    "submit": "Search",
+    "photoAlt": "The DIS campus: a building with green slats beside a turf field and a blue basketball court",
+    "topicsLabel": "Popular topics",
+    "exampleTitle": "See where an answer comes from",
+    "exampleText": "AI writes the answer from the school’s documents. The documents are listed with it, so you can check.",
+    "exampleTag": "Example",
+    "exampleQuestion": "Which symptoms mean my child should stay home?",
+    "exampleAnswerLead": "Keep your child home if they have:",
+    "exampleAnswerItems": {
+      "a": "a fever of 100°F (37.8°C) or higher",
+      "b": "vomiting or diarrhea that keeps happening",
+      "c": "symptoms that stop them from taking part in school"
+    },
+    "exampleAnswerEnd": {
+      "a": "Keep them home until the fever has been gone for 24 hours without medicine.",
+      "b": "Some contagious illnesses need more days at home, and your child must bring a doctor’s note to return.",
+      "c": "On the day of the absence, call the main office before school starts."
+    },
+    "exampleSource": "DIS Student/Parent Handbook 2025–26",
+    "exampleNote": "Highlighted for this example. In the chat, you open the document itself.",
+    "exampleLink": "See all documents",
+    "officeTitle": "Can’t find it here?",
+    "officeText": "Some things are not in the documents. The main office can help.",
+    "call": "Call",
+    "email": "Email"
+  },
+  "topics": {
+    "day": {
+      "title": "School day",
+      "text": "Bells, activities, buses",
+      "q1": "What time does school start and end?",
+      "q2": "What time do the buses leave school?",
+      "q3": "What time are after-school activities?"
+    },
+    "academics": {
+      "title": "Academics",
+      "text": "Credits, AP, honor roll",
+      "q1": "How many credits do I need to graduate?",
+      "q2": "What do I need for the honor roll?",
+      "q3": "How many AP classes can I take?"
+    },
+    "rules": {
+      "title": "Rules",
+      "text": "Uniform, phones, lateness",
+      "q1": "What is the uniform policy?",
+      "q2": "Can I use my phone at school?",
+      "q3": "What happens if I am late to school?"
+    },
+    "health": {
+      "title": "Health",
+      "text": "Sick days and the nurse",
+      "q1": "Which symptoms mean my child should stay home?",
+      "q2": "Can my child bring medicine to school?",
+      "q3": "How soon can my child return after being sick?"
+    }
+  },
+  "chat": {
+    "title": "Ask a question",
+    "emptyTitle": "What would you like to know?",
+    "emptyText": "Type a question below, or start with one of these.",
+    "inputLabel": "Your question",
+    "placeholder": "Ask about DIS",
+    "send": "Send",
+    "sending": "Answering",
+    "newChat": "New chat",
+    "chats": "Chats",
+    "openChats": "Open chats",
+    "history": "Your chats",
+    "historyEmpty": "Your chats will appear here. This list is saved in this browser. The school also keeps questions for up to 12 months.",
+    "historyNote": "This list is saved in this browser. The school also keeps questions for up to 12 months.",
+    "delete": "Delete chat: {title}",
+    "you": "You",
+    "ai": "AI-generated answer",
+    "searching": "Searching the school’s documents",
+    "verify": "AI can make mistakes. Check important details in the document or with the school.",
+    "helpful": "Was this helpful?",
+    "yes": "Yes, helpful",
+    "no": "No, not helpful",
+    "thanks": "Thank you",
+    "sources": "Sources",
+    "noSources": "No DIS document was found for this answer, so please do not rely on it. Ask the main office: 053-980-2100.",
+    "openDocument": "Open document",
+    "noFile": "No file",
+    "searchIn": "Search in",
+    "allDocuments": "All documents",
+    "note": "AI writes answers from DIS documents and the school calendar.",
+    "errorSearch": "Sorry, the documents could not be searched. Please try again.",
+    "errorTooMany": "Too many requests. Please wait a minute and try again.",
+    "errorQuestion": "Please enter a question of up to 500 characters.",
+    "errorEmpty": "Sorry, no answer came back. Please try again.",
+    "errorInterrupted": "The answer was interrupted before it was finished. Please ask again.",
+    "ready": "The answer is ready.",
+    "close": "Close"
+  },
+  "library": {
+    "title": "Documents",
+    "text": "The DIS documents that answers come from.",
+    "search": "Search documents",
+    "filter": "Category",
+    "all": "All",
+    "loading": "Loading documents",
+    "count": "Showing {shown} of {total}",
+    "added": "added {date}",
+    "dateUnknown": "date unknown",
+    "open": "Open",
+    "noFile": "No file",
+    "errorTitle": "Documents could not be loaded",
+    "errorText": "Check your connection, then try again.",
+    "retry": "Try again",
+    "emptyTitle": "No documents yet",
+    "emptyText": "Documents will appear here once the school adds them.",
+    "noneTitle": "No documents match",
+    "noneText": "Try another word or category.",
+    "clear": "Clear search"
+  },
+  "categories": {
+    "Handbook": "Handbook",
+    "Policies": "Policies",
+    "Academics": "Academics",
+    "Events": "Events",
+    "Clubs": "Clubs",
+    "Announcements": "Announcements",
+    "Calendar": "Calendar",
+    "General": "General"
+  },
+  "about": {
+    "title": "About this site",
+    "lede": "DIS Information Hub answers questions about Daegu International School using the school’s own documents. It is for students, parents and staff.",
+    "stepsTitle": "How an answer is made",
+    "step1Title": "You ask",
+    "step1Text": "Type a question in English or Korean. You do not need an account.",
+    "step2Title": "The site searches",
+    "step2Text": "It looks for the parts of the school’s documents that match your question. For dates, it also checks the school calendar.",
+    "step3Title": "AI writes the answer",
+    "step3Text": "It is told to use only what was found, and to answer in the language you asked in.",
+    "step4Title": "You check",
+    "step4Text": "The documents given to the AI are listed with the answer. Open them to check the original.",
+    "limitsTitle": "What to keep in mind",
+    "limit1": "AI can make mistakes. For anything important, read the source document.",
+    "limit2": "The link opens the whole document, not the exact page.",
+    "limit3": "If an answer is different from an official school message, follow the school’s message.",
+    "limit4": "If a document is out of date, the answer may be out of date too.",
+    "privacyTitle": "Your questions",
+    "privacyText": "Questions are kept for up to 12 months, and the site’s administrators can see them. Please do not include names or private details.",
+    "privacyLink": "Read the privacy policy",
+    "staffTitle": "For administrators",
+    "staffText": "Add documents, test answers and see the questions people ask most.",
+    "staffLink": "Open the admin dashboard",
+    "ask": "Ask a question",
+    "browse": "See the documents"
+  },
+  "notFound": {
+    "title": "This page doesn’t exist",
+    "text": "The link may be old or mistyped. You can ask your question here instead.",
+    "home": "Go to the home page",
+    "documents": "See the documents"
+  },
+  "legal": {
+    "englishOnly": ""
+  }
+}

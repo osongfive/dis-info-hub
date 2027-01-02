@@ -1,110 +1,53 @@
-import Link from "next/link";
-import Image from "next/image";
+"use client";
+
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
+
+const linkClass = "inline-block py-1 underline-offset-4 hover:underline";
 
 export function Footer() {
-  return (
-    <footer className="border-t border-border bg-muted/30">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-8 md:grid-cols-4">
-          {/* Brand */}
-          <div className="md:col-span-2">
-            <Link href="/" className="inline-block">
-              <Image
-                src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-TOKsutbVosrZUWb3zKaGAcLVX6jufQ.png"
-                alt="Daegu International School"
-                width={80}
-                height={80}
-                className="h-20 w-20"
-              />
-            </Link>
-            <p className="mt-4 max-w-xs text-sm text-muted-foreground">
-              Get instant answers from official school documents, handbooks, and
-              policies using AI-powered search.
-            </p>
-          </div>
+  const t = useTranslations("footer");
+  const nav = useTranslations("nav");
+  const site = useTranslations("site");
+  // The chat fills the screen, and carries its own AI and privacy note.
+  if (usePathname() === "/search") return null;
 
-          {/* Quick Links */}
-          <div>
-            <h3 className="text-sm font-semibold text-foreground">
-              Quick Links
-            </h3>
-            <ul className="mt-4 space-y-2">
-              <li>
-                <Link
-                  href="/"
-                  className="text-sm text-muted-foreground hover:text-foreground"
-                >
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/search"
-                  className="text-sm text-muted-foreground hover:text-foreground"
-                >
-                  Ask a Question
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/documents"
-                  className="text-sm text-muted-foreground hover:text-foreground"
-                >
-                  Documents
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/about"
-                  className="text-sm text-muted-foreground hover:text-foreground"
-                >
-                  About
-                </Link>
-              </li>
+  return (
+    <footer className="bg-primary text-[0.9375rem] text-primary-foreground [&_:focus-visible]:outline-white">
+      <div className="mx-auto max-w-[90rem] px-4 py-10 sm:px-6 lg:px-10 xl:px-18 lg:py-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:gap-x-10 lg:grid-cols-[2fr_1fr_1fr]">
+          <div className="col-span-2 lg:col-span-1">
+            <h2 className="text-lg font-bold">{site("school")}</h2>
+            <p className="mt-1 text-[#c9d7f0]">{t("address")}</p>
+            <ul className="mt-3 flex flex-wrap gap-x-6">
+              <li><a href="tel:+82539802100" className={linkClass}>053-980-2100</a></li>
+              <li><a href="mailto:info@dis.sc.kr" className={linkClass}>info@dis.sc.kr</a></li>
             </ul>
           </div>
-
-          {/* Contact */}
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Contact</h3>
-            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-              <li>Daegu International School</li>
-              <li>Lee Academy</li>
-              <li className="pt-2">info@dis.sc.kr</li>
-              <li className="pt-1 text-[11px] font-medium text-primary/80 uppercase tracking-tight">Support: 2029jalee@dis.sc.kr</li>
+            <h2 className="font-bold">{t("pages")}</h2>
+            <ul className="mt-2">
+              <li><Link href="/search" className={linkClass}>{nav("ask")}</Link></li>
+              <li><Link href="/documents" className={linkClass}>{nav("documents")}</Link></li>
+              <li><Link href="/about" className={linkClass}>{nav("about")}</Link></li>
+              <li><Link href="/auth/login" className={linkClass}>{nav("signIn")}</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h2 className="font-bold">{t("legal")}</h2>
+            <ul className="mt-2">
+              <li><Link href="/privacy" className={linkClass}>{t("privacy")}</Link></li>
+              <li><Link href="/privacy#rights-request" className={linkClass}>{t("rights")}</Link></li>
+              <li><Link href="/terms" className={linkClass}>{t("terms")}</Link></li>
             </ul>
           </div>
         </div>
-
-        {/* Bottom Legal Bar */}
-        <div className="mt-12 border-t border-border pt-8">
-          <div className="flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-left">
-            <p className="max-w-md text-xs text-muted-foreground leading-relaxed">
-              &copy; {new Date().getFullYear()} Daegu International School. This service uses AI. 
-              <span className="block mt-1 opacity-75">Data may be processed on servers outside Korea (United States).</span>
-            </p>
-            
-            <div className="flex gap-6">
-              <Link
-                href="/privacy#rights-request"
-                className="text-xs font-medium text-muted-foreground transition-colors hover:text-primary underline underline-offset-4 decoration-border"
-              >
-                Privacy Rights
-              </Link>
-              <Link
-                href="/privacy"
-                className="text-xs font-medium text-muted-foreground transition-colors hover:text-primary underline underline-offset-4 decoration-border"
-              >
-                Privacy Policy
-              </Link>
-              <Link
-                href="/terms"
-                className="text-xs font-medium text-muted-foreground transition-colors hover:text-primary underline underline-offset-4 decoration-border"
-              >
-                Terms of Service
-              </Link>
-            </div>
-          </div>
+        <div className="mt-8 flex flex-col gap-x-10 gap-y-2 border-t border-white/25 pt-5 text-sm text-[#c9d7f0] lg:flex-row lg:justify-between">
+          <p>{t("ai")}</p>
+          <p>
+            {t("support")}{" "}
+            <a href="mailto:2029jalee@dis.sc.kr" className="text-white underline">2029jalee@dis.sc.kr</a>
+          </p>
         </div>
       </div>
     </footer>

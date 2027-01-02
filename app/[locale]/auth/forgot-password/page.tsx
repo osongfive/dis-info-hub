@@ -1,14 +1,12 @@
 'use client'
 
 import { createClient } from '@/lib/supabase/client'
+import { AuthShell, FormError } from '@/components/auth-shell'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import Link from 'next/link'
-import Image from 'next/image'
+import { Link } from '@/i18n/navigation'
 import { useState } from 'react'
-import { Mail, ArrowLeft, CheckCircle2 } from 'lucide-react'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -37,98 +35,43 @@ export default function ForgotPasswordPage() {
 
   if (isSuccess) {
     return (
-      <div className="flex min-h-svh w-full flex-col items-center justify-center bg-muted/30 p-6 md:p-10">
-        <div className="w-full max-w-md text-center">
-          <div className="mb-6 flex justify-center">
-            <div className="rounded-full bg-green-100 p-3 dark:bg-green-900/30">
-              <CheckCircle2 className="h-10 w-10 text-green-600 dark:text-green-400" />
-            </div>
-          </div>
-          <h1 className="text-2xl font-bold text-foreground">Check your email</h1>
-          <p className="mt-2 text-muted-foreground">
-            We've sent a password reset link to <strong>{email}</strong>.
-          </p>
-          <Button asChild variant="outline" className="mt-8 gap-2">
-            <Link href="/auth/login">
-              <ArrowLeft className="h-4 w-4" />
-              Return to Login
-            </Link>
-          </Button>
-        </div>
-      </div>
+      <AuthShell
+        focusTitle
+        title="Check your email"
+        description={<>If there is an account for <strong className="text-foreground">{email}</strong>, we have sent it a password reset link.</>}
+      >
+        <Button asChild variant="outline">
+          <Link href="/auth/login">Back to sign in</Link>
+        </Button>
+      </AuthShell>
     )
   }
 
   return (
-    <div className="flex min-h-svh w-full flex-col items-center justify-center bg-muted/30 p-6 md:p-10">
-      <Link
-        href="/auth/login"
-        className="absolute left-6 top-6 flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Login
-      </Link>
-      
-      <div className="w-full max-w-md">
-        <div className="mb-8 flex flex-col items-center text-center">
-          <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-TOKsutbVosrZUWb3zKaGAcLVX6jufQ.png"
-            alt="Daegu International School"
-            width={70}
-            height={70}
-            className="mb-4"
+    <AuthShell
+      title="Reset your password"
+      description="Enter your email and we'll send you a link to set a new password."
+      back={{ href: '/auth/login', label: 'Back to sign in' }}
+    >
+      <form onSubmit={handleResetRequest} className="space-y-5">
+        <div className="grid gap-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
           />
-          <h1 className="text-xl font-semibold text-foreground">Reset Password</h1>
-          <p className="text-sm text-muted-foreground mt-1 text-balance">
-            Enter your email and we'll send you a link to reset your password.
-          </p>
         </div>
 
-        <Card className="border-border shadow-lg">
-          <CardHeader>
-            <CardTitle className="text-xl">Request Reset Link</CardTitle>
-            <CardDescription>
-              We'll verify your account and send recovery instructions.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleResetRequest}>
-              <div className="flex flex-col gap-5">
-                <div className="grid gap-2">
-                  <Label htmlFor="email">Email address</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="admin@dis.sc.kr"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="pl-10 text-base"
-                      autoComplete="email"
-                    />
-                  </div>
-                </div>
-                
-                {error && (
-                  <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-                    {error}
-                  </div>
-                )}
-                
-                <Button 
-                  type="submit" 
-                  className="w-full font-medium" 
-                  disabled={isLoading}
-                >
-                  {isLoading ? 'Sending link...' : 'Send Reset Link'}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+        {error && <FormError>{error}</FormError>}
+
+        <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+          {isLoading ? 'Sending link...' : 'Send reset link'}
+        </Button>
+      </form>
+    </AuthShell>
   )
 }

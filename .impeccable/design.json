@@ -1,0 +1,687 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2027-01-02T03:22:32Z",
+  "title": "Design System: DIS Information Hub",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Crest Navy",
+        "canonical": "#12306b",
+        "tonalRamp": [
+          "#010922",
+          "#0d2350",
+          "#203f7c",
+          "#4062a1",
+          "#5f82c5",
+          "#8aa8df",
+          "#b7cbef",
+          "#e7effe"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Lifted Navy",
+        "canonical": "#1b4391",
+        "tonalRamp": [
+          "#000727",
+          "#04215b",
+          "#153c8a",
+          "#3560b0",
+          "#5481d5",
+          "#82a8ed",
+          "#b2cbf8",
+          "#e6efff"
+        ]
+      },
+      "primary-foreground": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#838383",
+          "#a8a8a8",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#838383",
+          "#a8a8a8",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Crest Navy",
+        "canonical": "#12306b",
+        "tonalRamp": [
+          "#010922",
+          "#0d2350",
+          "#203f7c",
+          "#4062a1",
+          "#5f82c5",
+          "#8aa8df",
+          "#b7cbef",
+          "#e7effe"
+        ]
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "Pale Ground",
+        "canonical": "#f3f6fb",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#252629",
+          "#404246",
+          "#616368",
+          "#818388",
+          "#a5a8ab",
+          "#c9cacd",
+          "#eeeeef"
+        ]
+      },
+      "accent": {
+        "role": "neutral",
+        "displayName": "Soft Blue",
+        "canonical": "#e6edf8",
+        "tonalRamp": [
+          "#090b0f",
+          "#23272d",
+          "#3d434b",
+          "#5e646d",
+          "#7d848d",
+          "#a3a8b0",
+          "#c7cbd0",
+          "#edeef1"
+        ]
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Slate Blue",
+        "canonical": "#465a82",
+        "tonalRamp": [
+          "#050b1a",
+          "#182642",
+          "#2f4168",
+          "#4e638b",
+          "#6d83ae",
+          "#96a8cc",
+          "#bfcbe2",
+          "#eaeff8"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Rule Blue",
+        "canonical": "#cfd9ec",
+        "tonalRamp": [
+          "#080b11",
+          "#212632",
+          "#3b4352",
+          "#5b6374",
+          "#7a8395",
+          "#a0a8b6",
+          "#c6cbd4",
+          "#eceef2"
+        ]
+      },
+      "input": {
+        "role": "neutral",
+        "displayName": "Field Blue",
+        "canonical": "#7c8bad",
+        "tonalRamp": [
+          "#060b17",
+          "#1c263c",
+          "#354260",
+          "#556383",
+          "#7483a4",
+          "#9ba8c4",
+          "#c2cbdd",
+          "#ebeef6"
+        ]
+      },
+      "ring": {
+        "role": "primary",
+        "displayName": "Focus Blue",
+        "canonical": "#2f6fd0",
+        "tonalRamp": [
+          "#000924",
+          "#012356",
+          "#053d8b",
+          "#1e5fbe",
+          "#4081e3",
+          "#74a8f9",
+          "#acccfe",
+          "#e5effe"
+        ]
+      },
+      "destructive": {
+        "role": "state",
+        "displayName": "Error Red",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "#1f0000",
+          "#4e0301",
+          "#7f0b05",
+          "#b42318",
+          "#db4b3c",
+          "#f58170",
+          "#feb6aa",
+          "#fee9e5"
+        ]
+      },
+      "warning": {
+        "role": "state",
+        "displayName": "Caution Brown",
+        "canonical": "#8a5300",
+        "tonalRamp": [
+          "#150800",
+          "#392001",
+          "#5e3906",
+          "#8c5503",
+          "#af7532",
+          "#cd9d6b",
+          "#e3c4a5",
+          "#f9ecdf"
+        ]
+      },
+      "success": {
+        "role": "state",
+        "displayName": "Done Green",
+        "canonical": "#17693c",
+        "tonalRamp": [
+          "#001004",
+          "#022f17",
+          "#01502a",
+          "#267447",
+          "#4a9666",
+          "#7db890",
+          "#b1d5bb",
+          "#e4f3e8"
+        ]
+      },
+      "on-navy": {
+        "role": "neutral",
+        "displayName": "Chalk Blue",
+        "canonical": "#c9d7f0",
+        "tonalRamp": [
+          "#070b13",
+          "#1e2735",
+          "#374357",
+          "#586479",
+          "#77849a",
+          "#9ea8bb",
+          "#c4cbd7",
+          "#eceff4"
+        ]
+      },
+      "pine": {
+        "role": "home",
+        "displayName": "Pine",
+        "canonical": "#0f3f2e",
+        "tonalRamp": [
+          "#010f08",
+          "#0a2e21",
+          "#1e4c3b",
+          "#416e5b",
+          "#608f7b",
+          "#8cb2a1",
+          "#b9d1c6",
+          "#e8f1ec"
+        ]
+      },
+      "on-pine": {
+        "role": "home",
+        "displayName": "Pine Mist",
+        "canonical": "#cfe6da",
+        "tonalRamp": [
+          "#060d09",
+          "#1c2a23",
+          "#34473e",
+          "#54695e",
+          "#74897e",
+          "#9bada3",
+          "#c2cec8",
+          "#ebf0ed"
+        ]
+      },
+      "dusk": {
+        "role": "home",
+        "displayName": "Dusk",
+        "canonical": "#091c44",
+        "tonalRamp": [
+          "#040e06",
+          "#172c1c",
+          "#2e4a35",
+          "#4e6c55",
+          "#6d8c74",
+          "#96af9b",
+          "#bfcfc2",
+          "#eaf0eb"
+        ]
+      },
+      "court": {
+        "role": "home",
+        "displayName": "Court Blue",
+        "canonical": "#2767c7",
+        "tonalRamp": [
+          "#000924",
+          "#012356",
+          "#053d8b",
+          "#1e5fbe",
+          "#4181e3",
+          "#74a8f9",
+          "#acccfe",
+          "#e5effe"
+        ]
+      },
+      "court-paint": {
+        "role": "home",
+        "displayName": "Court Paint",
+        "canonical": "#1b4391",
+        "tonalRamp": [
+          "#000727",
+          "#04215b",
+          "#153c8a",
+          "#3560b0",
+          "#5481d5",
+          "#82a8ed",
+          "#b2cbf8",
+          "#e6efff"
+        ]
+      },
+      "marker": {
+        "role": "home",
+        "displayName": "Marker Blue",
+        "canonical": "#c4defc",
+        "tonalRamp": [
+          "#040c15",
+          "#182839",
+          "#2e445c",
+          "#4f657f",
+          "#6e86a1",
+          "#96aac1",
+          "#bfccdb",
+          "#eaeff5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "home-display": {
+        "displayName": "Home-display",
+        "purpose": "The home page title."
+      },
+      "home-section": {
+        "displayName": "Home-section",
+        "purpose": "Section titles on home."
+      },
+      "home-topic": {
+        "displayName": "Home-topic",
+        "purpose": "The four topic names on the home court."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles outside home."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles on about."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Document names, steps and the Sources heading."
+      },
+      "question": {
+        "displayName": "Question",
+        "purpose": "The visitor's question."
+      },
+      "answer": {
+        "displayName": "Answer",
+        "purpose": "The AI answer."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Other text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, filters and the language link."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Category, privacy text and reminders."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel",
+        "value": "0 18px 50px rgb(18 48 107 / 0.16)",
+        "purpose": "Parts that lie over other content: phone menu, chat sheet, floating privacy notice. Also the handbook sheet on home."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Most movement."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "The chat sheet, 300ms in and 200ms out."
+      },
+      {
+        "name": "campus-flight",
+        "value": "3200ms, 1 - (1 - t^1.5)^3, drawn by components/campus-flight.tsx",
+        "purpose": "Home camera glides back from the crest until the whole campus is in view. Plain photo with reduced motion, without WebGL2, without scripts and in print."
+      },
+      {
+        "name": "settle",
+        "value": "1600ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "The home photo settles from 107% to full size. Off with reduced motion."
+      },
+      {
+        "name": "court-draw",
+        "value": "1100ms cubic-bezier(0.65, 0, 0.2, 1)",
+        "purpose": "Court lines are drawn once, then the circle and the crest. Already drawn with reduced motion."
+      },
+      {
+        "name": "example-step",
+        "value": "400ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Lines of the home example answer appear in turn."
+      },
+      {
+        "name": "highlight",
+        "value": "450ms cubic-bezier(0.65, 0, 0.2, 1)",
+        "purpose": "Handbook sentences are highlighted in turn."
+      },
+      {
+        "name": "painted-link",
+        "value": "350ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "The underline is painted to full strength on hover or focus."
+      },
+      {
+        "name": "arrive",
+        "value": "300ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "A question or source fades in and moves up 10px. Fade only with reduced motion."
+      },
+      {
+        "name": "searching",
+        "value": "1.4s ease-in-out infinite alternate",
+        "purpose": "Waiting text pulses from 70% to full opacity."
+      },
+      {
+        "name": "control",
+        "value": "150ms",
+        "purpose": "Colour changes on controls."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "short",
+        "value": "(max-height: 30rem)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action.",
+      "html": "<button class=\"ds-btn-primary\">New chat</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--primary); color: var(--primary-foreground); font-family: var(--font-public-sans, 'Public Sans'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 150ms, transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-primary:hover { background: var(--primary-hover); } .ds-btn-primary:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:disabled { opacity: 0.5; pointer-events: none; } @media (prefers-reduced-motion: reduce) { .ds-btn-primary:active { transform: none; } }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "A second action beside the main one.",
+      "html": "<button class=\"ds-btn-outline\">See the documents</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border: 1px solid var(--input); border-radius: 10px; background: var(--background); color: var(--foreground); font-family: var(--font-public-sans, 'Public Sans'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 150ms, transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-outline:hover { background: var(--accent); } .ds-btn-outline:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; } .ds-btn-outline:active { transform: scale(0.98); } .ds-btn-outline:disabled { opacity: 0.5; pointer-events: none; } @media (prefers-reduced-motion: reduce) { .ds-btn-outline:active { transform: none; } }"
+    },
+    {
+      "name": "Question Box",
+      "kind": "input",
+      "refersTo": "question-box",
+      "description": "Joined question input and button, as in the chat.",
+      "html": "<form class=\"ds-ask\" onsubmit=\"return false\"><input class=\"ds-ask-input\" type=\"text\" aria-label=\"Your question\" placeholder=\"Ask about DIS\"><button class=\"ds-ask-button\" type=\"submit\">Send</button></form>",
+      "css": ".ds-ask { display: flex; box-sizing: border-box; height: 56px; border: 2px solid var(--primary); border-radius: 10px; background: var(--background); font-family: var(--font-public-sans, 'Public Sans'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; } .ds-ask:has(.ds-ask-input:focus-visible) { outline: 3px solid var(--ring); outline-offset: 2px; } .ds-ask-input { flex: 1; min-width: 0; padding: 0 16px; border: 0; outline: none; background: transparent; color: var(--foreground); font: inherit; font-size: 17px; text-overflow: ellipsis; } .ds-ask-input::placeholder { color: var(--muted-foreground); opacity: 1; } .ds-ask-button { padding: 0 28px; border: 0; border-radius: 0 7px 7px 0; background: var(--primary); color: var(--primary-foreground); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background-color 150ms; } .ds-ask-button:hover { background: var(--primary-hover); } .ds-ask-button:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; } .ds-ask-button:active { background: var(--ring); }"
+    },
+    {
+      "name": "Home Question Box",
+      "kind": "input",
+      "refersTo": "question-box-home",
+      "description": "The question box on the campus photo. Home page only.",
+      "html": "<div class=\"ds-dusk\"><form class=\"ds-hero-ask\" onsubmit=\"return false\"><input class=\"ds-hero-input\" type=\"text\" aria-label=\"Ask a question\" placeholder=\"Ask about schedules, uniforms, credits or health\"><button class=\"ds-hero-button\" type=\"submit\">Search</button></form></div>",
+      "css": ".ds-dusk { padding: 24px; background: var(--dusk); } .ds-hero-ask { display: flex; box-sizing: border-box; height: 76px; border: 2px solid #fff; border-radius: 10px; background: #fff; font-family: var(--font-public-sans, 'Public Sans'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; } .ds-hero-ask:has(.ds-hero-input:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; } .ds-hero-input { flex: 1; min-width: 0; padding: 0 24px; border: 0; outline: none; background: transparent; color: var(--foreground); font: inherit; font-size: 19px; text-overflow: ellipsis; } .ds-hero-input::placeholder { color: var(--muted-foreground); opacity: 1; } .ds-hero-button { padding: 0 36px; border: 0; border-radius: 10px; background: var(--court); color: #fff; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; transition: background-color 150ms; } .ds-hero-button:hover { background: var(--primary-hover); } .ds-hero-button:focus-visible { outline: 3px solid #fff; outline-offset: -5px; } .ds-hero-button:active { background: var(--primary); }"
+    },
+    {
+      "name": "Handbook Highlight",
+      "kind": "custom",
+      "refersTo": "handbook-highlight",
+      "description": "The handbook sheet in the home example. Never used in the chat.",
+      "html": "<div class=\"ds-sheet\"><p class=\"ds-sheet-text\"><mark class=\"ds-mark\">Children must not return to school until fever has been gone for 24 hours without medication.</mark></p></div>",
+      "css": ".ds-sheet { padding: 40px 48px 48px; border-radius: 14px; background: #fff; box-shadow: 0 18px 50px rgb(18 48 107 / 0.16); font-family: var(--font-public-sans, 'Public Sans'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; } .ds-sheet-text { margin: 0; font-size: 16px; line-height: 1.625; } .ds-mark { padding: 0.1em 0.2em; margin-inline: -0.2em; border-radius: 3px; background: var(--marker); color: var(--foreground); font-weight: 600; -webkit-box-decoration-break: clone; box-decoration-break: clone; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Form field with its label above.",
+      "html": "<label class=\"ds-field\">Email<input class=\"ds-field-input\" type=\"email\"></label>",
+      "css": ".ds-field { display: grid; gap: 8px; color: var(--foreground); font-family: var(--font-public-sans, 'Public Sans'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; font-size: 14px; font-weight: 500; } .ds-field-input { box-sizing: border-box; width: 100%; height: 48px; padding: 4px 14px; border: 1px solid var(--input); border-radius: 10px; outline: none; background: var(--background); color: var(--foreground); font: inherit; font-size: 16px; font-weight: 400; transition: border-color 150ms, box-shadow 150ms; } .ds-field-input:focus-visible { border-color: var(--ring); box-shadow: 0 0 0 3px rgb(47 111 208 / 0.3); }"
+    },
+    {
+      "name": "Filter Buttons",
+      "kind": "chip",
+      "refersTo": "filter-button",
+      "description": "Category filter in the document list.",
+      "html": "<div class=\"ds-filters\" role=\"group\" aria-label=\"Category\"><button class=\"ds-filter\" aria-pressed=\"true\">All</button><button class=\"ds-filter\" aria-pressed=\"false\">Handbook</button></div>",
+      "css": ".ds-filters { display: flex; flex-wrap: wrap; gap: 8px; } .ds-filter { height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--foreground); font-family: var(--font-public-sans, 'Public Sans'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 150ms, border-color 150ms; } .ds-filter:hover { border-color: var(--input); background: var(--secondary); } .ds-filter:active { background: var(--accent); } .ds-filter[aria-pressed='true'] { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); } .ds-filter:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "Navigation Links",
+      "kind": "nav",
+      "description": "Top bar links. The current page is underlined.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a class=\"ds-nav-link\" href=\"#\" aria-current=\"page\">Ask a question</a><a class=\"ds-nav-link\" href=\"#\">Documents</a><a class=\"ds-nav-link\" href=\"#\">About</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 24px; height: 76px; border-bottom: 1px solid var(--border); background: var(--background); font-family: var(--font-public-sans, 'Public Sans'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; } .ds-nav-link { color: var(--foreground); font-size: 16px; font-weight: 600; text-decoration: none; text-underline-offset: 8px; white-space: nowrap; } .ds-nav-link:hover { text-decoration: underline; } .ds-nav-link[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; } .ds-nav-link:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; } .ds-nav-link:active { color: var(--ring); }"
+    },
+    {
+      "name": "Question Bubble",
+      "kind": "custom",
+      "refersTo": "question-bubble",
+      "description": "The visitor's question in the chat.",
+      "html": "<p class=\"ds-question\">What is the uniform policy?</p>",
+      "css": ".ds-question { width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0; padding: 14px 20px; border-radius: 14px; background: var(--accent); color: var(--foreground); font-family: var(--font-public-sans, 'Public Sans'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; font-size: 18px; font-weight: 600; line-height: 1.65; }"
+    },
+    {
+      "name": "Source",
+      "kind": "custom",
+      "description": "One document used for an answer, in a ruled list.",
+      "html": "<ul class=\"ds-sources\"><li class=\"ds-source\"><h3 class=\"ds-source-name\">DIS Student/Parent Handbook 2025-26</h3><p class=\"ds-source-type\">Handbook</p><p class=\"ds-source-text\">Text from the document appears here, up to four lines.</p><a class=\"ds-source-link\" href=\"#\">Open document <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg></a></li></ul>",
+      "css": ".ds-sources { margin: 0; padding: 0; list-style: none; color: var(--foreground); font-family: var(--font-public-sans, 'Public Sans'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; } .ds-source { padding: 16px 0; border-top: 2px solid var(--border); } .ds-source-name { margin: 0; font-size: 16px; font-weight: 700; } .ds-source-type { margin: 0; color: var(--muted-foreground); font-size: 14px; } .ds-source-text { display: -webkit-box; margin: 8px 0 0; overflow: hidden; color: var(--muted-foreground); font-size: 15px; line-height: 1.625; -webkit-box-orient: vertical; -webkit-line-clamp: 4; } .ds-source-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; } .ds-source-link:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "No-Source Warning",
+      "kind": "custom",
+      "refersTo": "no-source-warning",
+      "description": "Shown above a finished answer that has no source.",
+      "html": "<p class=\"ds-nosource\">No DIS document was found for this answer, so please do not rely on it. Ask the main office: 053-980-2100.</p>",
+      "css": ".ds-nosource { margin: 0; padding: 12px 16px; border: 1px solid rgb(138 83 0 / 0.5); border-radius: 10px; color: var(--warning); font-family: var(--font-public-sans, 'Public Sans'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 1.5; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The School Help Desk",
+    "overview": "A visitor comes with one question. The site shows the real campus, puts one question box in front of it, and gives the answer with its source.\n\nThere are two layers. The home page is expressive: its colours, shapes and movement come from the campus photo. A camera glides back from the school crest until the whole campus is in view, the topics sit on a painted court, and the type is very large. All other pages are calm: white, one navy, thin rules and ruled lists, so reading and asking stay easy.\n\nWords are short and plain on both layers, and Korean and English get the same care. There are no slogans.",
+    "keyCharacteristics": [
+      "Home: building green, court blue and painted white lines, all taken from the campus photo.",
+      "Other pages: white ground, one navy for text and actions, a pale blue-grey tint for secondary areas.",
+      "One campus photo, used on home and beside the sign-in forms.",
+      "The question box is the easiest thing to find on the home page and in the chat.",
+      "Ruled lists instead of grids of cards.",
+      "One sans-serif look in two scripts: Public Sans and Noto Sans KR.",
+      "Light theme only."
+    ],
+    "rules": [
+      {
+        "name": "The One Navy Rule",
+        "body": "Navy is for text and actions. Do not add a second brand colour. Red, brown and the state green mean error, caution and done, and nothing else. The one exception is the home page, which may also use the campus colours listed above.",
+        "section": "colors"
+      },
+      {
+        "name": "The Campus Colour Rule",
+        "body": "Every extra home colour comes from something in the photo: the building, the court or its painted lines. Do not add a colour that is not there, and do not use these colours on other pages.",
+        "section": "colors"
+      },
+      {
+        "name": "The Outlined State Rule",
+        "body": "Error, warning and success boxes are white with coloured text and a border of the same colour at 40 to 50% strength. They have no fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Big Type Rule",
+        "body": "The home sizes are for the home page only. Check each one in Korean and at 375px before you change it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Whole Word Rule",
+        "body": "Korean text breaks between words (`word-break: keep-all`), and very long words may still wrap. `:lang(ko)` sets this, so the language must be marked correctly.",
+        "section": "typography"
+      },
+      {
+        "name": "The Still Numbers Rule",
+        "body": "Counts, dates and the phone number use `tabular-nums`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Same Edges Rule",
+        "body": "On home, the title, question box, example and office text start on the same line as the crest in the top bar. New home sections use the same column. Topics sit 12px further in, inside the court.",
+        "section": "layout"
+      },
+      {
+        "name": "The Question First Rule",
+        "body": "On home, the question box stays in the first screen. In the chat, it stays at the bottom of the screen. Nothing may cover it.",
+        "section": "layout"
+      },
+      {
+        "name": "The Top of the Answer Rule",
+        "body": "A new question moves to the top of the message area, so the answer is read from its beginning. The page does not follow the text as it streams.",
+        "section": "layout"
+      },
+      {
+        "name": "The Over Something Rule",
+        "body": "Use the panel shadow only when a part really lies over other content. Parts in the normal page flow have no shadow. The handbook sheet on home is the one exception, because it stands for a sheet of paper.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Finished Page Rule",
+        "body": "The finished state is the default. Content is hidden only while it waits to play on screen, and it plays once. It is never hidden in print, without scripts or with reduced motion. Use `PlayOnce` for this, and never hide text that is already on screen. Only decoration, such as the court lines, may be hidden from the first paint. Keyboard focus starts the animation at once.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Ruled List Rule",
+        "body": "Documents, sources and the sample questions in the chat are rows with a line above. Do not turn them, or the home topics, into cards.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Real Place Rule",
+        "body": "Movement in the hero is a camera moving through the real campus, never shapes drawn over the photo. The camera stays low and near the building, because high views smear the field. The title and the question box never move and work from the first moment.",
+        "section": "components"
+      },
+      {
+        "name": "The Shade Rule",
+        "body": "The dusk navy shade belongs to the hero text. It is attached to the text block, so it follows the words at every size. Do not darken the whole photo instead.",
+        "section": "components"
+      },
+      {
+        "name": "The Real Words Rule",
+        "body": "The sentences on the sheet are word for word from the handbook, in English on both language versions, with `lang=\"en\"`. Cuts are shown as […]. When the handbook changes, check the sentences in `app/[locale]/page.tsx` and the example answer in both message files again.",
+        "section": "components"
+      },
+      {
+        "name": "The Example Only Rule",
+        "body": "Highlighting exists only in this example. The chat opens the document itself and highlights nothing. Keep the note under the sheet that says so.",
+        "section": "components"
+      },
+      {
+        "name": "The Source Stays Rule",
+        "body": "Sources are stored on each message, not on the chat. Every answer shows its own sources, also after a reload or a later question. If it is not certain which sources belong to an answer, show none.",
+        "section": "components"
+      },
+      {
+        "name": "The Whole Document Rule",
+        "body": "A source link opens a document. Never show or promise a page number.",
+        "section": "components"
+      },
+      {
+        "name": "The No Source Rule",
+        "body": "A finished answer with an empty source list shows the outlined Caution Brown warning above the text. It tells the visitor not to rely on the answer and gives the office phone number. It replaces the usual reminder. Older saved chats with no source record do not show this warning.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do store sources on each message and show them with that answer.",
+      "Do show the no-source warning when an answer has an empty source list.",
+      "Do keep the \"AI-generated answer\" label and the reminder to check the source.",
+      "Do keep the privacy notice at the bottom of the screen on every page except the chat, where it goes under the top bar.",
+      "Do add public text to both `messages/en.json` and `messages/ko.json` in the same change.",
+      "Do mark the English-only privacy, terms, sign-in and admin content with `lang=\"en\"`.",
+      "Do keep the expressive layer on the home page and the calm system on all other pages.",
+      "Do keep the title and the question box still while the camera moves behind them.",
+      "Do check the handbook example word for word when the handbook changes.",
+      "Do make every animated part complete in print, without scripts and with reduced motion.",
+      "Do use ruled lists (1px or 2px, #cfd9ec) for repeated items outside the home page.",
+      "Do make main controls at least 44px high and keep the 3px focus outline, #2f6fd0 on light grounds and white on the dark home sections and the footer.",
+      "Do keep text contrast at WCAG AA and respect reduced motion.",
+      "Do use short, plain words in both languages."
+    ],
+    "donts": [
+      "Don't cite a page number or say that a link opens the exact page.",
+      "Don't claim that answers come \"only\" from documents. The AI is told to do this, but it can make mistakes.",
+      "Don't call the documents \"official\" in the site's own text.",
+      "Don't invent numbers, quotes from people or accuracy claims.",
+      "Don't let the privacy notice, or anything else, cover the question box or an answer.",
+      "Don't add a second brand colour, a second typeface or a dark theme without a decision to change the system.",
+      "Don't use the home greens, court blue or large type sizes on other pages.",
+      "Don't put text on the campus photo without the hero shade behind it, and don't darken the whole photo.",
+      "Don't suggest that the chat highlights passages in a document.",
+      "Don't use the panel shadow on parts in the normal page flow, except the handbook sheet on home."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "42e8f1bb97d88feebe605199a339170074faa87a1dec6a72b2e694c053024b63"
+  }
+}

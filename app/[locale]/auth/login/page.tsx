@@ -2,15 +2,13 @@
 
 import { createClient } from '@/lib/supabase/client'
 import { safeRedirectPath } from '@/lib/security'
+import { AuthShell, FormError } from '@/components/auth-shell'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import Link from 'next/link'
-import Image from 'next/image'
+import { Link } from '@/i18n/navigation'
 import { useRouter, useSearchParams, useParams } from 'next/navigation'
 import { useState, Suspense } from 'react'
-import { Lock, Mail, ArrowLeft } from 'lucide-react'
 
 function LoginForm() {
   const [email, setEmail] = useState('')
@@ -48,133 +46,65 @@ function LoginForm() {
     }
   }
 
-
-
   return (
-    <div className="flex min-h-svh w-full flex-col items-center justify-center bg-muted/30 p-6 md:p-10">
-      <Link
-        href={`/${locale}`}
-        className="absolute left-6 top-6 flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Home
-      </Link>
-      
-      <div className="w-full max-w-md">
-        <div className="mb-8 flex flex-col items-center">
-          <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-TOKsutbVosrZUWb3zKaGAcLVX6jufQ.png"
-            alt="Daegu International School"
-            width={80}
-            height={80}
-            className="mb-4"
+    <AuthShell
+      title="Admin sign in"
+      description="For administrators who manage school documents."
+      back={{ href: '/', label: 'Back to the home page' }}
+    >
+      <form onSubmit={handleLogin} className="space-y-5">
+        <div className="grid gap-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
           />
-          <h1 className="text-xl font-semibold text-foreground">Admin Portal</h1>
-          <p className="text-sm text-muted-foreground">Daegu International School</p>
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+          />
         </div>
 
-        <Card className="border-border shadow-lg">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Sign In</CardTitle>
-            <CardDescription>
-              Enter your credentials to access the admin dashboard
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        {error && <FormError>{error}</FormError>}
 
+        <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+          {isLoading ? 'Signing in...' : 'Sign in'}
+        </Button>
+        <Link href="/auth/forgot-password" className="inline-block py-2 font-semibold underline">
+          Forgot your password?
+        </Link>
+      </form>
 
-            <form onSubmit={handleLogin}>
-              <div className="flex flex-col gap-5">
-                <div className="grid gap-2">
-                  <Label htmlFor="email">Email</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="admin@dis.sc.kr"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="pl-10"
-                      autoComplete="email"
-                    />
-                  </div>
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="password">Password</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      id="password"
-                      type="password"
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="pl-10"
-                      autoComplete="current-password"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-end">
-                  <Link 
-                    href={`/${locale}/auth/forgot-password`} 
-                    className="text-xs text-primary hover:underline"
-                  >
-                    Forgot password?
-                  </Link>
-                </div>
-
-                {error && (
-                  <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-                    {error}
-                  </div>
-                )}
-                <Button 
-                  type="submit" 
-                  className="w-full transition-all duration-300 hover:scale-[1.02]" 
-                  disabled={isLoading}
-                >
-                  {isLoading ? 'Signing in...' : 'Sign In'}
-                </Button>
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t border-border" />
-                  </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground">New Admin?</span>
-                  </div>
-                </div>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="w-full transition-all duration-300 hover:scale-[1.02]"
-                >
-                  <Link href={`/${locale}/auth/request-admin`}>
-                    Request Admin Access
-                  </Link>
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          Need help? Contact IT support at support@dis.sc.kr
+      <div className="mt-8 border-t-2 border-border pt-5 text-muted-foreground">
+        <p>
+          Need an account?{' '}
+          <Link href="/auth/request-admin" className="inline-block py-1 font-semibold text-foreground underline">
+            Request admin access
+          </Link>
+        </p>
+        <p>
+          Trouble signing in? Email{' '}
+          <a href="mailto:2029jalee@dis.sc.kr" className="inline-block py-1 font-semibold text-foreground underline">2029jalee@dis.sc.kr</a>
         </p>
       </div>
-    </div>
+    </AuthShell>
   )
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={
-      <div className="flex min-h-svh w-full items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">Loading...</div>
-      </div>
-    }>
+    <Suspense fallback={<div className="min-h-dvh" />}>
       <LoginForm />
     </Suspense>
   )

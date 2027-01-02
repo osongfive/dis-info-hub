@@ -1,44 +1,39 @@
-import { FileText, ExternalLink } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useTranslations } from "next-intl";
+import { ExternalLink } from "lucide-react";
+import { documentName } from "@/lib/documents";
 
 interface SourceCardProps {
   title: string;
-  page: number;
   preview: string;
   category: string;
   fileUrl?: string;
 }
 
-export function SourceCard({ title, page, preview, category, fileUrl }: SourceCardProps) {
+/** One document an answer used. Rendered as an item in a ruled list. */
+export function SourceCard({ title, preview, category, fileUrl }: SourceCardProps) {
+  const t = useTranslations("chat");
+  const categories = useTranslations("categories");
+
   return (
-    <div className="group rounded-xl border border-border bg-card p-4 transition-all duration-300 ease-out hover:shadow-lg hover:scale-[1.02] hover:border-primary/50 hover:-translate-y-1">
-      <div className="mb-3 flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary transition-all duration-300 group-hover:bg-primary/20 group-hover:scale-110">
-          <FileText className="h-5 w-5 text-muted-foreground transition-colors duration-300 group-hover:text-primary" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <h4 className="truncate font-medium text-foreground">{title}</h4>
-          <p className="text-sm text-muted-foreground">
-            {category}
-          </p>
-        </div>
-      </div>
-      <p className="mb-3 line-clamp-3 text-sm text-muted-foreground">
-        {preview}
+    <li className="arrive border-t-2 border-border py-4">
+      <h3 className="font-bold wrap-anywhere">{documentName(title)}</h3>
+      <p className="text-sm text-muted-foreground">
+        {categories.has(category) ? categories(category) : category}
       </p>
+      <p className="mt-2 line-clamp-4 text-[0.9375rem] leading-relaxed text-muted-foreground wrap-anywhere">{preview}</p>
       {fileUrl ? (
-        <Button asChild variant="outline" size="sm" className="w-full gap-2 transition-all duration-300 hover:scale-[1.02] hover:border-primary hover:bg-primary/5 hover:text-foreground">
-          <a href={fileUrl} target="_blank" rel="noreferrer">
-            <ExternalLink className="h-4 w-4" />
-            Open Document
-          </a>
-        </Button>
+        <a
+          href={fileUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold underline"
+        >
+          {t("openDocument")}
+          <ExternalLink className="size-4" aria-hidden />
+        </a>
       ) : (
-        <Button variant="outline" size="sm" className="w-full gap-2" disabled>
-          <ExternalLink className="h-4 w-4" />
-          Open Document
-        </Button>
+        <p className="mt-3 text-sm text-muted-foreground">{t("noFile")}</p>
       )}
-    </div>
+    </li>
   );
 }

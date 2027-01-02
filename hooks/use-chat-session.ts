@@ -3,17 +3,22 @@ import { useState, useEffect, useCallback, useRef } from "react";
 export interface Message {
   role: "user" | "assistant";
   content: string;
-  summary?: string;
   /** The answer is still being generated. */
   pending?: boolean;
   /** The content is an error notice, not an answer. */
   error?: boolean;
+  /** The stream was lost (reload or closed tab) before the answer finished. */
+  interrupted?: boolean;
+  /** Documents given to the AI for this answer. Missing on older saved chats. */
+  sources?: any[];
+  rating?: 'positive' | 'negative';
 }
 
 export interface ChatSession {
   id: string;
   title: string;
   messages: Message[];
+  /** Only filled in chats saved before sources moved to each message; emptied on load. */
   sources: any[];
   createdAt: number;
 }
@@ -44,8 +49,9 @@ function markInterrupted(message: Message): Message {
   if (!message.pending) return message;
   return {
     role: message.role,
-    content: "This answer was interrupted. Please ask again.",
+    content: "",
     error: true,
+    interrupted: true,
   };
 }
 
@@ -57,6 +63,19 @@ export function createNewSession(firstMessage?: string): ChatSession {
     sources: [],
     createdAt: Date.now(),
   };
+}
+
+/**
+ * Chats used to keep one source list, saved before the answer had finished. It
+ * belongs to the last message, or to nothing if that one failed: a missing
+ * source is better than a wrong one.
+ */
+function moveSources(s: ChatSession): ChatSession {
+  const last = s.messages.at(-1);
+  if (!s.sources?.length || last?.role !== "assistant" || last.error || last.pending || last.sources) {
+    return { ...s, sources: [] };
+  }
+  return { ...s, sources: [], messages: [...s.messages.slice(0, -1), { ...last, sources: s.sources }] };
 }
 
 export function useChatSession() {
@@ -76,6 +95,7 @@ export function useChatSession() {
         const parsed = JSON.parse(raw);
         const loaded: ChatSession[] = (Array.isArray(parsed) ? parsed : [])
           .filter(isValidSession)
+          .map(moveSources)
           .map((s) => ({ ...s, messages: s.messages.map(markInterrupted) }));
         if (loaded.length > 0) {
           setSessions(loaded);

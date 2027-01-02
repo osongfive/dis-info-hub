@@ -1,17 +1,23 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { User, Bot, ThumbsUp, ThumbsDown } from "lucide-react";
+import { ThumbsUp, ThumbsDown } from "lucide-react";
 import DOMPurify from "isomorphic-dompurify";
-import { Badge } from "@/components/ui/badge";
-import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { documentName } from "@/lib/documents";
 
 interface ChatMessageProps {
   role: "user" | "assistant";
   content: string;
-  summary?: string;
   pending?: boolean;
   error?: boolean;
+  /** The stream was lost before the answer finished. */
+  interrupted?: boolean;
+  sources?: any[];
+  /** The latest message: on wide screens its full source list is shown next to it. */
+  isLatest?: boolean;
+  rating?: 'positive' | 'negative';
+  onRate?: (rating: 'positive' | 'negative' | undefined) => void;
 }
 
 // Sanitize HTML content to prevent XSS attacks
@@ -25,115 +31,125 @@ function sanitizeHtml(html: string): string {
   });
 }
 
-export function ChatMessage({ role, content, summary, pending, error }: ChatMessageProps) {
+export function ChatMessage({ role, content, pending, error, interrupted, sources, isLatest, rating, onRate }: ChatMessageProps) {
+  const t = useTranslations("chat");
   const isUser = role === "user";
 
-  // F-03: Per-message feedback state
-  const [feedbackGiven, setFeedbackGiven] = useState<'positive' | 'negative' | null>(null);
-  const [feedbackSent, setFeedbackSent] = useState(false);
-
-  const handleFeedback = async (rating: 'positive' | 'negative') => {
-    setFeedbackGiven(rating);
+  // F-03: Per-message feedback, kept with the message so it survives a reload
+  const handleFeedback = async (newRating: 'positive' | 'negative') => {
+    if (rating) return;
+    onRate?.(newRating);
     try {
       const response = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rating, preview: content.slice(0, 300) }),
+        body: JSON.stringify({ rating: newRating, preview: content.slice(0, 300) }),
       });
       if (!response.ok) throw new Error(`Status ${response.status}`);
-      setFeedbackSent(true);
     } catch (e) {
-      setFeedbackGiven(null);
+      onRate?.(undefined);
       console.error('[feedback] Failed to submit:', e);
     }
   };
-  
+
   // For user messages, escape HTML entirely; for assistant, sanitize allowed HTML
   const safeContent = isUser 
     ? content.replace(/</g, "&lt;").replace(/>/g, "&gt;")
     : sanitizeHtml(content);
 
-  return (
-    <div className={cn("flex gap-4", isUser && "flex-row-reverse")}>
-      <div
-        className={cn(
-          "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
-          isUser ? "bg-primary" : "bg-secondary"
-        )}
-      >
-        {isUser ? (
-          <User className="h-5 w-5 text-primary-foreground" />
-        ) : (
-          <Bot className="h-5 w-5 text-muted-foreground" />
-        )}
-      </div>
-
-      <div
-        className={cn(
-          "max-w-[80%] rounded-2xl px-5 py-4",
-          isUser
-            ? "bg-primary text-primary-foreground"
-            : "border border-border bg-card"
-        )}
-      >
-        {!isUser && !error && (
-          <div className="mb-2.5">
-            <Badge variant="outline" className="text-[9px] uppercase tracking-widest font-bold opacity-70">
-              AI-generated response
-            </Badge>
-          </div>
-        )}
-        {!isUser && summary && (
-          <div className="mb-3 rounded-lg bg-secondary/50 px-3 py-2">
-            <p className="text-sm font-medium text-foreground">{summary}</p>
-          </div>
-        )}
+  if (isUser) {
+    return (
+      <div className="arrive">
+        <p className="sr-only">{t("you")}</p>
         <div
-          className={cn(
-            "chat-message-content prose prose-sm max-w-none",
-            isUser
-              ? "prose-invert"
-              : "prose-neutral dark:prose-invert"
-          )}
+          className="chat-message-content w-fit max-w-full rounded-xl bg-accent px-5 py-3.5 text-lg font-semibold"
           dangerouslySetInnerHTML={{ __html: safeContent }}
         />
-        {!isUser && !pending && !error && (
-          <div className="mt-3 border-t border-border/40 pt-3">
-            <p className="text-[10px] text-muted-foreground/70 italic">
-              Always verify this answer by reading the source document.
-            </p>
-            {/* F-03: Feedback buttons */}
-            <div className="mt-2 flex items-center gap-2">
-              <span className="text-[10px] text-muted-foreground/60">Helpful?</span>
-              <button
-                onClick={() => handleFeedback('positive')}
-                disabled={feedbackGiven !== null}
-                aria-label="Mark as helpful"
-                className={cn(
-                  "rounded p-1 transition-colors hover:text-green-600 disabled:cursor-default",
-                  feedbackGiven === 'positive' ? "text-green-600" : "text-muted-foreground/50"
-                )}
-              >
-                <ThumbsUp className="h-3.5 w-3.5" />
-              </button>
-              <button
-                onClick={() => handleFeedback('negative')}
-                disabled={feedbackGiven !== null}
-                aria-label="Mark as unhelpful"
-                className={cn(
-                  "rounded p-1 transition-colors hover:text-red-500 disabled:cursor-default",
-                  feedbackGiven === 'negative' ? "text-red-500" : "text-muted-foreground/50"
-                )}
-              >
-                <ThumbsDown className="h-3.5 w-3.5" />
-              </button>
-              {feedbackSent && (
-                <span className="text-[10px] text-muted-foreground/60">Thanks!</span>
-              )}
-            </div>
-          </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div role={isLatest ? "alert" : undefined} className="rounded-xl border border-destructive/40 px-5 py-4 text-destructive">
+        {interrupted ? (
+          <p className="chat-message-content">{t("errorInterrupted")}</p>
+        ) : (
+          <div className="chat-message-content" dangerouslySetInnerHTML={{ __html: safeContent }} />
         )}
       </div>
+    );
+  }
+
+  const ratingClass = (value: 'positive' | 'negative') =>
+    cn(
+      "inline-flex size-11 items-center justify-center rounded-lg transition-colors duration-150 aria-disabled:cursor-default",
+      rating === value
+        ? "bg-primary text-primary-foreground"
+        : cn("text-muted-foreground", rating ? "opacity-40" : "cursor-pointer hover:bg-accent hover:text-foreground")
+    );
+
+  return (
+    <div aria-busy={pending}>
+      <p className="text-sm font-semibold text-muted-foreground">{t("ai")}</p>
+      {sources && sources.length > 0 && (
+        <p className={cn("text-sm text-muted-foreground wrap-anywhere", isLatest && "xl:hidden")}>
+          {t("sources")}:{" "}
+          {sources.map((source, index) => (
+            <span key={source.title}>
+              {index > 0 && ", "}
+              {source.fileUrl ? (
+                <a href={source.fileUrl} target="_blank" rel="noreferrer" className="inline-block py-1 font-semibold text-foreground underline">
+                  {documentName(source.title)}
+                </a>
+              ) : (
+                documentName(source.title)
+              )}
+            </span>
+          ))}
+        </p>
+      )}
+      {!pending && sources?.length === 0 && (
+        <p className="mt-2 rounded-lg border border-warning/50 px-4 py-3 font-semibold text-warning">{t("noSources")}</p>
+      )}
+      {pending && !content ? (
+        <p className="searching-line mt-2 text-lg">{t("searching")}</p>
+      ) : (
+        <div
+          className="chat-message-content mt-2 text-[1.0625rem]"
+          dangerouslySetInnerHTML={{ __html: safeContent }}
+        />
+      )}
+      {!pending && (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-1 border-t border-border pt-2 text-sm text-muted-foreground">
+          {/* An answer without a source carries its own warning above */}
+          <p>{sources?.length !== 0 && t("verify")}</p>
+          {/* F-03: Feedback buttons */}
+          <div className="-mr-2 flex items-center">
+            <span className="mr-2">{rating ? t("thanks") : t("helpful")}</span>
+            <button
+              type="button"
+              onClick={() => handleFeedback('positive')}
+              aria-disabled={!!rating}
+              aria-label={t("yes")}
+              aria-pressed={rating === 'positive'}
+              className={ratingClass('positive')}
+            >
+              <ThumbsUp className="size-5" aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleFeedback('negative')}
+              aria-disabled={!!rating}
+              aria-label={t("no")}
+              aria-pressed={rating === 'negative'}
+              className={ratingClass('negative')}
+            >
+              <ThumbsDown className="size-5" aria-hidden />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

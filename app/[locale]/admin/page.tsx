@@ -4,22 +4,7 @@ import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
 import { marked } from "marked";
 import DOMPurify from "isomorphic-dompurify";
-import {
-  Upload,
-  FileText,
-  Trash2,
-  Eye,
-  Search,
-  Send,
-  HelpCircle,
-  FileCheck,
-  TrendingUp,
-  CheckCircle2,
-  Clock,
-  LogOut,
-  Calendar,
-  RefreshCw,
-} from "lucide-react";
+import { ExternalLink, RefreshCw, Trash2, Upload } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,12 +18,12 @@ import {
 import { useState, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { DOCUMENT_CATEGORIES, documentName } from "@/lib/documents";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
-import { useEffect, Suspense } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Card, CardContent } from "@/components/ui/card";
+import { useEffect } from "react";
 import { toast } from "sonner";
-import { Users, UserPlus, ShieldPlus } from "lucide-react";
 
 // Security: Input validation constants
 const MAX_QUESTION_LENGTH = 500;
@@ -66,17 +51,6 @@ function validateFile(file: File): { valid: boolean; error?: string } {
   return { valid: true };
 }
 
-
-
-const categories = [
-  "Handbook",
-  "Policies",
-  "Academics",
-  "Events",
-  "Clubs",
-  "Announcements",
-];
-
 function sanitizeHtmlResponse(html: string): string {
   return DOMPurify.sanitize(html, {
     ALLOWED_TAGS: ["p", "strong", "em", "ul", "ol", "li", "br", "span", "a", "h1", "h2", "h3", "h4", "blockquote", "code", "pre", "table", "thead", "tbody", "tr", "th", "td"],
@@ -86,6 +60,11 @@ function sanitizeHtmlResponse(html: string): string {
   });
 }
 
+const formatDay = (value: string) =>
+  new Date(value).toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" });
+
+const h2 = "text-2xl font-bold tracking-[-0.01em]";
+
 export default function AdminPage() {
   const [dragActive, setDragActive] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("Handbook");
@@ -93,8 +72,9 @@ export default function AdminPage() {
   const [testAnswer, setTestAnswer] = useState("");
   const [description, setDescription] = useState("");
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const deleteButtonRef = useRef<HTMLButtonElement | null>(null);
+  const documentsTitleRef = useRef<HTMLHeadingElement>(null);
 
   // Real Data State
   const [documents, setDocuments] = useState<any[]>([]);
@@ -247,14 +227,6 @@ export default function AdminPage() {
 
     return () => subscription.unsubscribe();
   }, [router, userEmail, isInitialLoading]);
-
-  const handleLogout = async () => {
-    setIsLoggingOut(true);
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push(`/${locale}`);
-    router.refresh();
-  };
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
@@ -531,538 +503,277 @@ export default function AdminPage() {
 
   const pendingRequests = requests.filter(r => r.status === 'pending');
 
+  const isSuperAdmin = userEmail === SUPER_ADMIN;
+  const indexedCount = documents.filter(d => d.status === 'indexed').length;
+
   if (isInitialLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-          <p className="text-sm font-medium text-muted-foreground">Verifying Secure Session...</p>
-        </div>
+      <div lang="en" className="flex min-h-dvh items-center justify-center">
+        <p role="status" className="searching-line text-lg">Checking your sign-in...</p>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <>
       <Navbar />
 
-      <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-        <div className="mx-auto max-w-7xl">
-          {/* Header */}
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Admin Dashboard
-              </h1>
-              <p className="mt-2 text-muted-foreground">
-                Upload documents, manage your library, and test the AI search
-                functionality.
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              onClick={handleLogout}
-              disabled={isLoggingOut}
-              className="gap-2 self-start"
-            >
-              <LogOut className="h-4 w-4" />
-              {isLoggingOut ? "Signing out..." : "Sign Out"}
-            </Button>
-          </div>
+      <main id="main" lang="en" className="mx-auto max-w-[90rem] px-4 py-10 sm:px-6 lg:px-10 xl:px-18 lg:py-14">
+        <h1 className="text-4xl font-bold tracking-[-0.02em]">Admin dashboard</h1>
+        <p className="mt-2 text-lg text-muted-foreground tabular-nums">
+          {docsLoadFailed ? "Documents could not be loaded" : `${indexedCount} searchable ${indexedCount === 1 ? "document" : "documents"}`}
+          , {totalQuestions.toLocaleString("en")} {totalQuestions === 1 ? "question" : "questions"} asked so far
+        </p>
 
-          <div className="grid gap-8 lg:grid-cols-3">
-            {/* Main Content - Upload and Document Management */}
-            <div className="space-y-8 lg:col-span-2">
-              {/* Upload Section */}
-              <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
-                <h2 className="mb-4 text-lg font-semibold text-foreground">
-                  Upload Documents
-                </h2>
-
-                {/* Drag and Drop Zone */}
-                <div
-                  onDragEnter={handleDrag}
-                  onDragLeave={handleDrag}
-                  onDragOver={handleDrag}
-                  onDrop={handleDrop}
-                  className={cn(
-                    "mb-6 flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 transition-colors",
-                    dragActive
-                      ? "border-primary bg-primary/5"
-                      : "border-border bg-muted/30 hover:border-primary/50 hover:bg-muted/50"
-                  )}
-                >
-                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-                    <Upload className="h-7 w-7 text-primary" />
+        {/* Access Requests Management (Super Admin ONLY) */}
+        {isSuperAdmin && pendingRequests.length > 0 && (
+          <section id="pending-requests" className="mt-9 scroll-mt-24 rounded-xl border-2 border-primary px-5 py-6 sm:px-7">
+            <h2 className={h2}>
+              {pendingRequests.length === 1 ? "1 person is" : `${pendingRequests.length} people are`} asking for admin access
+            </h2>
+            <ul className="mt-3">
+              {pendingRequests.map((req) => (
+                <li key={req.id} className="flex flex-col gap-4 border-t border-border py-4 first:border-t-0 last:pb-0 md:flex-row md:items-center md:justify-between">
+                  <div className="min-w-0">
+                    <p className="wrap-anywhere">
+                      <strong>{req.name}</strong>{" "}
+                      <span className="text-muted-foreground">{req.email}</span>
+                    </p>
+                    <p tabIndex={req.reason?.length > 400 ? 0 : undefined} className="mt-1 max-h-60 max-w-[70ch] overflow-y-auto wrap-anywhere">{req.reason}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Sent {formatDay(req.created_at)}</p>
                   </div>
-                  <p className="mb-1 text-base font-medium text-foreground">
-                    Drag and drop files here
-                  </p>
-                  <p className="mb-4 text-sm text-muted-foreground">
-                    or click to browse from your computer
-                  </p>
-                  <label className="cursor-pointer">
-                    <Button variant="outline" asChild>
-                      <span>Browse Files</span>
-                    </Button>
-                    <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileSelect} disabled={isUploading} accept={ALLOWED_FILE_TYPES.join(',')} />
-                  </label>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Allowed: PDF, TXT (max 10MB)
-                  </p>
-                  {uploadError && (
-                    <p className="mt-2 text-sm text-destructive">{uploadError}</p>
-                  )}
+                  <div className="flex shrink-0 gap-2">
+                    <Button variant="outline" onClick={() => handleManageRequest(req.id, 'deny')}>Deny</Button>
+                    <Button onClick={() => handleManageRequest(req.id, 'approve')}>Approve and email</Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <div className="mt-11 grid gap-x-14 gap-y-14 lg:grid-cols-[minmax(0,1fr)_21rem]">
+          <div className="min-w-0 space-y-14">
+            {/* Upload Section */}
+            <section>
+              <h2 className={h2}>Add a document</h2>
+              <div className="mt-5 grid gap-4 sm:grid-cols-[14rem_1fr]">
+                <div className="grid gap-2">
+                  <Label htmlFor="upload-category">Category</Label>
+                  <select
+                    id="upload-category"
+                    value={selectedCategory}
+                    onChange={(e) => setSelectedCategory(e.target.value)}
+                    className="h-12 w-full cursor-pointer rounded-lg border border-input bg-background px-3 text-base"
+                  >
+                    {DOCUMENT_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
+                  </select>
                 </div>
-
-                {/* Upload Form */}
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-foreground">
-                      Category
-                    </label>
-                    <select
-                      value={selectedCategory}
-                      onChange={(e) => setSelectedCategory(e.target.value)}
-                      className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                    >
-                      {categories.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-foreground">
-                      Description (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      value={description}
-                      onChange={handleDescriptionChange}
-                      maxLength={MAX_DESCRIPTION_LENGTH}
-                      autoComplete="off"
-                      placeholder="Brief description of the document"
-                      className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                    />
-                  </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="upload-description">Description (optional)</Label>
+                  <Input
+                    id="upload-description"
+                    type="text"
+                    value={description}
+                    onChange={handleDescriptionChange}
+                    maxLength={MAX_DESCRIPTION_LENGTH}
+                    autoComplete="off"
+                  />
                 </div>
+              </div>
 
-                <Button
-                  className="mt-4 w-full gap-2 sm:w-auto"
-                  disabled={isUploading}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <Upload className="h-4 w-4" />
-                  {isUploading ? "Uploading..." : "Upload Document"}
+              {/* Drag and Drop Zone */}
+              <div
+                onDragEnter={handleDrag}
+                onDragLeave={handleDrag}
+                onDragOver={handleDrag}
+                onDrop={handleDrop}
+                className={cn(
+                  "mt-4 flex flex-col items-start gap-x-6 gap-y-4 rounded-xl border-2 border-dashed px-5 py-7 transition-colors duration-150 sm:flex-row sm:items-center sm:justify-between sm:px-7",
+                  dragActive ? "border-primary bg-accent" : "border-input bg-secondary"
+                )}
+              >
+                <div>
+                  <p className="text-lg font-bold">{isUploading ? "Uploading..." : "Drop a file here, or choose one"}</p>
+                  <p className="mt-0.5 text-muted-foreground">PDF or TXT, up to 10 MB. It uploads straight away.</p>
+                </div>
+                <Button disabled={isUploading} onClick={() => fileInputRef.current?.click()}>
+                  <Upload aria-hidden />
+                  {isUploading ? "Uploading..." : "Choose a file"}
                 </Button>
-              </section>
+                <input ref={fileInputRef} type="file" aria-label="Document file" className="hidden" onChange={handleFileSelect} disabled={isUploading} accept={ALLOWED_FILE_TYPES.join(',')} />
+              </div>
+              {uploadError && (
+                <p role="alert" className="mt-3 text-destructive wrap-anywhere">{uploadError}</p>
+              )}
+            </section>
 
-              {/* User Management Section (Super Admin Only) */}
-              {userEmail === SUPER_ADMIN && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-                  <Card className="bg-muted/30 border-border text-foreground overflow-hidden backdrop-blur-sm">
-                    <div className="p-1 bg-gradient-to-r from-blue-500/20 to-purple-500/20" />
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-3 mb-6">
-                        <div className="p-2 bg-blue-500/10 rounded-lg">
-                          <ShieldPlus className="h-5 w-5 text-blue-500" />
-                        </div>
-                        <div>
-                          <h3 className="text-xl font-bold">Admin Privileges</h3>
-                          <p className="text-sm text-muted-foreground">Manage administrative access</p>
-                        </div>
-                      </div>
-                      <Button
-                        onClick={() => document.getElementById('pending-requests')?.scrollIntoView({ behavior: 'smooth' })}
-                        disabled={pendingRequests.length === 0}
-                        variant="outline"
-                        className="w-full bg-background border-border hover:bg-muted text-foreground hover:text-foreground mt-4"
-                      >
-                        View Pending Requests ({pendingRequests.length})
-                      </Button>
-                    </CardContent>
-                  </Card>
-
-                  {/* Calendar Sync Card */}
-                  <Card className="bg-muted/30 border-border text-foreground overflow-hidden backdrop-blur-sm">
-                    <div className="p-1 bg-gradient-to-r from-green-500/20 to-emerald-500/20" />
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-3 mb-6">
-                        <div className="p-2 bg-green-500/10 rounded-lg">
-                          <Calendar className="h-5 w-5 text-green-500" />
-                        </div>
-                        <div>
-                          <h3 className="text-xl font-bold">Calendar Synchronization</h3>
-                          <p className="text-sm text-muted-foreground">Sync official school events live</p>
-                        </div>
-                      </div>
-
-                      <div className="space-y-3 mb-6">
-                        {calendarEvents.length > 0 ? (
-                          calendarEvents.map((event, idx) => (
-                            <div key={idx} className="flex items-center justify-between p-2 bg-background/50 rounded border border-border/50 text-xs">
-                              <span className="font-medium truncate max-w-[150px]">{event.title}</span>
-                              <span className="text-muted-foreground">{new Date(event.start_time).toLocaleDateString()}</span>
-                            </div>
-                          ))
-                        ) : (
-                          <p className="text-xs text-muted-foreground text-center py-4 italic">No upcoming events synced yet.</p>
+            {/* Document Management */}
+            <section>
+              <h2 ref={documentsTitleRef} tabIndex={-1} className={cn(h2, "outline-none")}>Documents</h2>
+              {docsLoadFailed ? (
+                <p role="alert" className="mt-4 text-destructive">Documents could not be loaded. Please refresh the page.</p>
+              ) : isLoadingDocs && documents.length === 0 ? (
+                <p role="status" className="searching-line mt-4">Loading documents...</p>
+              ) : documents.length === 0 ? (
+                <p className="mt-4 text-muted-foreground">No documents yet. Add the first one above.</p>
+              ) : (
+                <ul className="mt-4 border-b border-border">
+                  {documents.map((doc) => (
+                    <li key={doc.id} className="flex items-center gap-4 border-t border-border py-3.5">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[1.0625rem] font-semibold wrap-anywhere">{documentName(doc.title)}</p>
+                        <p className="mt-0.5 text-[0.9375rem] text-muted-foreground">
+                          {doc.category}, added {formatDay(doc.created_at)},{" "}
+                          <span className={cn("font-semibold", doc.status === "indexed" ? "text-success" : doc.status === "error" ? "text-destructive" : "text-warning")}>
+                            {doc.status === "indexed" ? "searchable" : doc.status === "error" ? "failed" : doc.status}
+                          </span>
+                        </p>
+                        {doc.error_message && (
+                          <p className="mt-1 text-sm text-destructive wrap-anywhere">{doc.error_message}</p>
                         )}
                       </div>
-
-                      <Button
-                        onClick={syncCalendar}
-                        disabled={isSyncingCalendar}
-                        className="w-full bg-green-600/10 border-green-600/20 hover:bg-green-600/20 text-green-600 font-semibold"
-                      >
-                        {isSyncingCalendar ? "Syncing..." : "Sync School Calendar Now"}
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
-
-              {/* Access Requests Management (Super Admin ONLY) */}
-              {userEmail === SUPER_ADMIN && pendingRequests.length > 0 && (
-                <section id="pending-requests" className="scroll-mt-24 rounded-xl border border-destructive/20 bg-destructive/5 p-6 shadow-sm overflow-hidden relative">
-                  <div className="absolute top-0 right-0 p-3 opacity-10">
-                    <UserPlus className="h-24 w-24" />
-                  </div>
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="rounded-full bg-destructive/10 p-2">
-                      <ShieldPlus className="h-5 w-5 text-destructive" />
-                    </div>
-                    <h2 className="text-lg font-semibold text-foreground">
-                      Pending Access Requests
-                    </h2>
-                    <span className="bg-destructive text-destructive-foreground text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
-                      Action Required
-                    </span>
-                  </div>
-
-                  <div className="space-y-4 relative z-10">
-                    {pendingRequests.map((req) => (
-                      <Card key={req.id} className="border-border/50 bg-background/50 backdrop-blur-sm">
-                        <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-foreground">{req.name}</span>
-                              <span className="text-xs text-muted-foreground">•</span>
-                              <span className="text-xs text-muted-foreground font-mono">{req.email}</span>
-                            </div>
-                            <p className="text-sm text-muted-foreground line-clamp-1 italic">
-                              "{req.reason}"
-                            </p>
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest">
-                              Submitted {new Date(req.created_at).toLocaleDateString()}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="text-xs border-destructive/20 hover:bg-destructive/10 hover:text-destructive"
-                              onClick={() => handleManageRequest(req.id, 'deny')}
-                            >
-                              Deny
-                            </Button>
-                            <Button
-                              size="sm"
-                              className="text-xs bg-green-600 hover:bg-green-700 text-foreground border-none"
-                              onClick={() => handleManageRequest(req.id, 'approve')}
-                            >
-                              Approve & Notify
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {/* Document Management Table */}
-              <section className="rounded-xl border border-border bg-card shadow-sm">
-                <div className="border-b border-border p-6">
-                  <h2 className="text-lg font-semibold text-foreground">
-                    Document Management
-                  </h2>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b border-border bg-muted/30">
-                        <th className="px-6 py-3 text-left text-sm font-medium text-muted-foreground">
-                          Document Name
-                        </th>
-                        <th className="px-6 py-3 text-left text-sm font-medium text-muted-foreground">
-                          Category
-                        </th>
-                        <th className="px-6 py-3 text-left text-sm font-medium text-muted-foreground">
-                          Upload Date
-                        </th>
-                        <th className="px-6 py-3 text-left text-sm font-medium text-muted-foreground">
-                          Status
-                        </th>
-                        <th className="px-6 py-3 text-right text-sm font-medium text-muted-foreground">
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
-                      {isLoadingDocs ? (
-                        <tr>
-                          <td colSpan={5} className="p-6 text-center text-sm text-muted-foreground">
-                            Loading documents...
-                          </td>
-                        </tr>
-                      ) : docsLoadFailed ? (
-                        <tr>
-                          <td colSpan={5} role="alert" className="p-6 text-center text-sm text-destructive">
-                            Documents could not be loaded. Please refresh the page.
-                          </td>
-                        </tr>
-                      ) : documents.length === 0 ? (
-                        <tr>
-                          <td colSpan={5} className="p-6 text-center text-sm text-muted-foreground">
-                            No documents found.
-                          </td>
-                        </tr>
-                      ) : documents.map((doc, index) => (
-                        <tr key={index} className="hover:bg-muted/20">
-                          <td className="px-6 py-4">
-                            <div className="flex items-center gap-3">
-                              <FileText className="h-5 w-5 shrink-0 text-muted-foreground" />
-                              <span className="font-medium text-foreground">
-                                {doc.title}
-                              </span>
-                            </div>
-                            {doc.error_message && (
-                              <p className="mt-1 max-w-sm break-words pl-8 text-xs text-destructive">
-                                {doc.error_message}
-                              </p>
-                            )}
-                          </td>
-                          <td className="px-6 py-4 text-sm text-muted-foreground">
-                            {doc.category}
-                          </td>
-                          <td className="px-6 py-4 text-sm text-muted-foreground">
-                            {new Date(doc.created_at).toLocaleDateString()}
-                          </td>
-                          <td className="px-6 py-4">
-                            {doc.status === "indexed" ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-700">
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                Indexed
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700">
-                                <Clock className="h-3.5 w-3.5" />
-                                {doc.status}
-                              </span>
-                            )}
-                          </td>
-                          <td className="px-6 py-4">
-                            <div className="flex items-center justify-end gap-2">
-                              <a
-                                href={doc.file_url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                              >
-                                <Eye className="h-4 w-4" />
-                              </a>
-                              <button
-                                onClick={() => setDocToDelete(doc)}
-                                className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-
-              {/* Test Question Panel */}
-              <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
-                <div className="mb-4 flex items-center gap-2">
-                  <HelpCircle className="h-5 w-5 text-primary" />
-                  <h2 className="text-lg font-semibold text-foreground">
-                    Test Question
-                  </h2>
-                </div>
-                <p className="mb-4 text-sm text-muted-foreground">
-                  Test if your documents are being indexed correctly by asking a
-                  question.
-                </p>
-
-                <form onSubmit={handleTestQuestion} className="mb-4">
-                  <div className="flex gap-3">
-                    <div className="relative flex-1">
-                      <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-                      <input
-                        type="text"
-                        value={testQuestion}
-                        onChange={handleQuestionChange}
-                        maxLength={MAX_QUESTION_LENGTH}
-                        autoComplete="off"
-                        placeholder="When are finals scheduled?"
-                        className="w-full rounded-xl border border-border bg-background py-3 pl-10 pr-4 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                      />
-                    </div>
-                    <Button type="submit" className="gap-2">
-                      <Send className="h-4 w-4" />
-                      Test
-                    </Button>
-                  </div>
-                </form>
-
-                {testAnswer && (
-                  <div className="rounded-xl border border-border bg-muted/30 p-4">
-                    <div className="mb-2 flex items-center gap-2">
-                      <FileCheck className="h-4 w-4 text-primary" />
-                      <span className="text-sm font-medium text-foreground">
-                        AI Response
-                      </span>
-                    </div>
-                    <div
-                      className="chat-message-content prose prose-sm max-w-none text-muted-foreground"
-                      dangerouslySetInnerHTML={{ __html: testAnswer }}
-                    />
-                  </div>
-                )}
-              </section>
-            </div>
-
-            {/* Sidebar - Analytics */}
-            <div className="space-y-6">
-              {/* Stats Cards */}
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-                <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
-                  <div className="mb-2 flex items-center gap-2 text-muted-foreground">
-                    <HelpCircle className="h-4 w-4" />
-                    <span className="text-sm font-medium">Total Questions</span>
-                  </div>
-                  <p className="text-3xl font-bold text-foreground">{totalQuestions.toLocaleString()}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    All time
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
-                  <div className="mb-2 flex items-center gap-2 text-muted-foreground">
-                    <FileText className="h-4 w-4" />
-                    <span className="text-sm font-medium">Documents</span>
-                  </div>
-                  <p className="text-3xl font-bold text-foreground">{docsLoadFailed ? "N/A" : documents.filter(d => d.status === 'indexed').length}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Indexed documents
-                  </p>
-                </div>
-              </div>
-
-              {/* Top Questions */}
-              <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5 text-primary" />
-                    <h3 className="font-semibold text-foreground">
-                      Top Questions This Week
-                    </h3>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-primary"
-                    onClick={() => fetchData(undefined, true)}
-                    disabled={isRefreshingAnalytics}
-                  >
-                    <RefreshCw className={cn("h-4 w-4", isRefreshingAnalytics && "animate-spin")} />
-                  </Button>
-                </div>
-                <ul className="space-y-3">
-                  {topQuestionsList.length === 0 ? (
-                    <li className="text-sm text-muted-foreground">No questions this week.</li>
-                  ) : topQuestionsList.map((item, index) => (
-                    <li
-                      key={index}
-                      className="flex items-center justify-between"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-secondary text-xs font-medium text-muted-foreground">
-                          {index + 1}
-                        </span>
-                        <span className="text-sm text-foreground">
-                          {item.question}
-                        </span>
+                      <div className="flex shrink-0">
+                        {doc.file_url && (
+                          <Button asChild variant="ghost" size="icon">
+                            <a href={doc.file_url} target="_blank" rel="noreferrer" aria-label={`Open ${documentName(doc.title)}`}>
+                              <ExternalLink aria-hidden />
+                            </a>
+                          </Button>
+                        )}
+                        <Button variant="ghost" size="icon" className="hover:text-destructive" aria-label={`Delete ${documentName(doc.title)}`} onClick={(e) => { deleteButtonRef.current = e.currentTarget; setDocToDelete(doc); }}>
+                          <Trash2 aria-hidden />
+                        </Button>
                       </div>
-                      <span className="text-sm text-muted-foreground">
-                        {item.count}
-                      </span>
                     </li>
                   ))}
                 </ul>
-              </div>
+              )}
+            </section>
 
-              {/* Most Used Documents */}
-              <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
-                <div className="mb-4 flex items-center gap-2">
-                  <FileText className="h-5 w-5 text-primary" />
-                  <h3 className="font-semibold text-foreground">
-                    All Documents
-                  </h3>
+            {/* Test Question Panel */}
+            <section>
+              <h2 className={h2}>Test a question</h2>
+              <p className="mt-1 text-muted-foreground">Check that a new document is being used in answers.</p>
+              <form onSubmit={handleTestQuestion} className="mt-4 flex h-14 rounded-lg border-2 border-primary outline-offset-2 outline-ring has-[input:focus-visible]:outline-3">
+                <input
+                  type="text"
+                  value={testQuestion}
+                  onChange={handleQuestionChange}
+                  maxLength={MAX_QUESTION_LENGTH}
+                  autoComplete="off"
+                  aria-label="Test question"
+                  placeholder="When does the school day end?"
+                  className="min-w-0 flex-1 rounded-lg bg-transparent px-4 text-[1.0625rem] text-ellipsis outline-none placeholder:text-muted-foreground"
+                />
+                <button
+                  type="submit"
+                  disabled={isTesting}
+                  className="shrink-0 cursor-pointer rounded-r-[0.4375rem] bg-primary px-6 font-bold text-primary-foreground transition-colors duration-150 hover:bg-primary-hover active:bg-ring disabled:cursor-default disabled:bg-muted-foreground"
+                >
+                  {isTesting ? "Testing" : "Test"}
+                </button>
+              </form>
+              {testAnswer && (
+                <div aria-live="polite" aria-busy={isTesting} className="mt-5 rounded-xl bg-secondary px-5 py-5 sm:px-7">
+                  <p className="mb-2 text-sm font-semibold text-muted-foreground">AI-generated answer</p>
+                  <div
+                    className="chat-message-content"
+                    dangerouslySetInnerHTML={{ __html: testAnswer }}
+                  />
                 </div>
-                <ul className="space-y-3">
-                  {docsLoadFailed ? (
-                    <li className="text-sm text-destructive">Documents could not be loaded.</li>
-                  ) : documents.length === 0 ? (
-                    <li className="text-sm text-muted-foreground">{isLoadingDocs ? "Loading documents..." : "No documents yet."}</li>
-                  ) : documents.map((doc, index) => (
-                    <li key={index} className="flex items-center justify-between">
-                      <span className="text-sm text-foreground truncate max-w-[160px]">
-                        {doc.title}
-                      </span>
-                      <span className={cn(
-                        "text-xs rounded-full px-2 py-0.5",
-                        doc.status === 'indexed' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
-                      )}>
-                        {doc.status}
-                      </span>
+              )}
+            </section>
+          </div>
+
+          <div className="min-w-0 space-y-12">
+            {/* Top Questions */}
+            <section>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className={h2}>Asked this week</h2>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="-my-2"
+                  aria-label="Refresh this week's questions"
+                  onClick={() => fetchData(undefined, true)}
+                  disabled={isRefreshingAnalytics}
+                >
+                  <RefreshCw className={cn(isRefreshingAnalytics && "animate-spin motion-reduce:animate-none")} aria-hidden />
+                </Button>
+              </div>
+              {topQuestionsList.length === 0 ? (
+                <p className="mt-2 text-muted-foreground">No questions this week.</p>
+              ) : (
+                <ol className="mt-2 border-b border-border">
+                  {topQuestionsList.map((item) => (
+                    <li key={item.question} className="flex justify-between gap-5 border-t border-border py-3">
+                      <span className="min-w-0 wrap-anywhere">{item.question}</span>
+                      <span className="font-bold tabular-nums">{item.count}</span>
                     </li>
                   ))}
-                </ul>
-              </div>
-            </div>
+                </ol>
+              )}
+            </section>
+
+            {/* Calendar Sync */}
+            {isSuperAdmin && (
+              <section>
+                <h2 className={h2}>School calendar</h2>
+                {calendarEvents.length > 0 ? (
+                  <ul className="mt-3 border-b border-border">
+                    {calendarEvents.map((event) => (
+                      <li key={event.id} className="flex justify-between gap-5 border-t border-border py-3">
+                        <span className="min-w-0 wrap-anywhere">{event.title}</span>
+                        <span className="shrink-0 text-muted-foreground tabular-nums">
+                          {new Date(event.start_time).toLocaleDateString("en", { month: "short", day: "numeric", timeZone: "Asia/Seoul" })}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-muted-foreground">No upcoming events. Sync to bring them in.</p>
+                )}
+                <Button variant="outline" className="mt-4" onClick={syncCalendar} disabled={isSyncingCalendar}>
+                  {isSyncingCalendar ? "Syncing..." : "Sync calendar now"}
+                </Button>
+              </section>
+            )}
           </div>
         </div>
       </main>
 
       {/* U-06: Accessible delete confirmation dialog */}
       <AlertDialog open={!!docToDelete} onOpenChange={(open) => { if (!open) setDocToDelete(null); }}>
-        <AlertDialogContent>
+        <AlertDialogContent
+          lang="en"
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            (deleteButtonRef.current ?? documentsTitleRef.current)?.focus();
+          }}
+        >
           <AlertDialogHeader>
             <AlertDialogTitle>Delete document?</AlertDialogTitle>
             <AlertDialogDescription>
-              &ldquo;{docToDelete?.title}&rdquo; will be permanently removed. This action cannot be undone.
+              &ldquo;{documentName(docToDelete?.title ?? "")}&rdquo; will be removed and no longer used in answers. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => handleDeleteDocument(docToDelete?.id)}
+              onClick={() => {
+                deleteButtonRef.current = null; // its row is about to go
+                handleDeleteDocument(docToDelete?.id);
+              }}
             >
-              Delete
+              Delete document
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }

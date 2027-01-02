@@ -1,58 +1,62 @@
-import type { Metadata } from 'next'
-import { Geist, Geist_Mono, Caveat } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Noto_Sans_KR, Public_Sans } from 'next/font/google'
 import { notFound } from 'next/navigation'
+import { hasLocale, NextIntlClientProvider } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 import { Analytics } from '@vercel/analytics/next'
 import '../globals.css'
 import { Footer } from '@/components/footer'
 import { PrivacyBanner } from '@/components/privacy-banner'
 import { Toaster } from '@/components/ui/sonner'
+import { routing } from '@/i18n/routing'
 
-const geistSans = Geist({
+const publicSans = Public_Sans({
   subsets: ['latin'],
-  variable: '--font-sans',
+  variable: '--font-public-sans',
 })
 
-const geistMono = Geist_Mono({
-  subsets: ['latin'],
-  variable: '--font-mono',
+// Korean is split into many small files that load only when a page needs them.
+const notoSansKr = Noto_Sans_KR({
+  preload: false,
+  variable: '--font-noto-sans-kr',
 })
 
-const _caveat = Caveat({ subsets: ['latin'], variable: '--font-accent' })
+type Props = Readonly<{
+  children: React.ReactNode
+  params: Promise<{ locale: string }>
+}>
 
-export const metadata: Metadata = {
-  title: 'DIS Information Hub',
-  description: 'Search through school documents with AI',
-  icons: {
-    icon: [
-      {
-        url: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-TOKsutbVosrZUWb3zKaGAcLVX6jufQ.png',
-        href: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-TOKsutbVosrZUWb3zKaGAcLVX6jufQ.png',
-      },
-    ],
-    apple: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-TOKsutbVosrZUWb3zKaGAcLVX6jufQ.png',
-  },
+export async function generateMetadata({ params }: Omit<Props, 'children'>): Promise<Metadata> {
+  const { locale } = await params
+  if (!hasLocale(routing.locales, locale)) return {}
+  const t = await getTranslations({ locale, namespace: 'site' })
+  return {
+    title: { default: t('name'), template: `%s - ${t('name')}` },
+    description: t('description'),
+    icons: { icon: '/crest.png', apple: '/crest.png' },
+  }
 }
 
-export default async function RootLayout({
-  children,
-  params,
-}: Readonly<{
-  children: React.ReactNode;
-  params: Promise<any>;
-}>) {
-  const resolvedParams = await params;
-  const locale = resolvedParams?.locale || "en";
+export const viewport: Viewport = {
+  themeColor: '#ffffff',
+}
+
+export default async function RootLayout({ children, params }: Props) {
+  const { locale } = await params
   // Paths the proxy skips (e.g. /robots.txt) land here as a "locale".
-  if (locale !== "en" && locale !== "ko") notFound();
+  if (!hasLocale(routing.locales, locale)) notFound()
   return (
-    <html lang={locale}>
-      <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased ${_caveat.variable}`}>
-        <div className="flex min-h-screen flex-col">
-          <div className="flex-1">{children}</div>
-          <Footer />
-        </div>
-        <PrivacyBanner />
-        <Toaster theme="light" />
+    <html lang={locale} className={`${publicSans.variable} ${notoSansKr.variable}`}>
+      <body className="font-sans antialiased">
+        <NextIntlClientProvider>
+          {/* First in reading order: it floats at the bottom of the screen */}
+          <PrivacyBanner />
+          <div className="flex min-h-dvh flex-col">
+            <div className="flex-1">{children}</div>
+            <Footer />
+          </div>
+          <Toaster theme="light" />
+        </NextIntlClientProvider>
         <Analytics />
       </body>
     </html>
