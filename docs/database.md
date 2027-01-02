@@ -23,7 +23,7 @@ The database is **hosted Supabase PostgreSQL** with the `pgvector` extension for
 - `documents` 1—many `document_sections` 1—many `document_chunks` (Stage 3 normalized schema).
 
 ## pgvector & retrieval RPC
-- Embeddings stored as `vector` columns (384-dim, implied by `all-MiniLM-L6-v2`).
+- Embeddings stored as `vector` columns (384-dim, from `gte-small`).
 - Retrieval is a Supabase RPC: `match_document_chunks(query_embedding, match_count, category_filter)`.
 - Returns chunk content plus document metadata (`document_title`, `document_category`, `document_file_url`) and (when available) a `similarity` score. The app applies a 0.79 similarity floor client-side and is null-safe for older RPC versions that don't expose a score.
 - The planned hybrid search would replace/augment this RPC with a BM25 + vector RRF function (see `rag.md`).

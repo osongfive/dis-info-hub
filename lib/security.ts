@@ -19,6 +19,7 @@ export function sanitizeText(input: string, maxLength: number = 1000): string {
  * isUrlSafe / sanitizeText (e.g. /api/process-doc) must never pull in jsdom.
  */
 export function sanitizeHtml(html: string): string {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- see above
   const DOMPurify = require("isomorphic-dompurify");
   return DOMPurify.sanitize(html, {
     ALLOWED_TAGS: [

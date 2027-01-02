@@ -15,7 +15,7 @@ const cache = new Map<string, { count: number; expires: number }>();
  * @returns { success: boolean, remaining: number, reset: number }
  */
 export function rateLimit(req: NextRequest, config: RateLimitConfig = { limit: 10, windowMs: 60000 }) {
-  // @ts-ignore - 'ip' is available in Next.js runtime but sometimes missing in older @types/node
+  // @ts-expect-error - 'ip' is available in Next.js runtime but sometimes missing in older @types/node
   const ip = req.headers.get('x-forwarded-for') || req.ip || 'anonymous';
 
   // Each route has its own limit and window, so each needs its own counter.

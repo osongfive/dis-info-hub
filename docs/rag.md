@@ -47,7 +47,7 @@ The active ingestion path (`api/process-doc` POST) now uses the Stage 2 structur
 - Example output: `제1장 학교 소개 → 1. 출석 정책 → (1) 출석 정책 → Excused Absences`.
 
 **3. Token splitting behavior**:
-- **Target**: `MAX_SECTION_TOKENS = 400` (hard ceiling below the 512-token MiniLM limit).
+- **Target**: `MAX_SECTION_TOKENS = 400` (hard ceiling below the 512-token limit of gte-small).
 - **Estimation**: Korean-aware — ~2 chars/token for Hangul, ~4 chars/token for ASCII.
 - **Part splitting**: when a section exceeds 400 tokens, it is split first at paragraph boundaries (`\n\s*\n`); each piece is labeled `(Part n)` on the `heading_path`. If a single paragraph still exceeds the budget, a word-boundary fallback split runs and pieces are re-labeled contiguously.
 - Single-piece sections keep their original `heading_path` (no `(Part n)` suffix).
@@ -58,8 +58,9 @@ The active ingestion path (`api/process-doc` POST) now uses the Stage 2 structur
 - **Long paragraph splitting**: word-boundary fallback splits mid-sentence when a single paragraph exceeds 400 tokens, which can fragment semantic context. Split pieces are individually addressable via `(Part n)` but no overlap is carried between them.
 
 ## Retrieval (query time) — Stage 4 parent-child
-1. Embed the (translated) query with the same MiniLM model.
+1. Embed the (translated) query with the same gte-small model.
 2. Retrieve **Top K=50 child chunks** via the unchanged `match_document_chunks` RPC (vector cosine similarity, floor 0.79, optional category filter).
+   - Unrelated questions are refused with a fixed text and no sources: without the model when nothing passes the floor, otherwise when the model's reply is the word `UNRELATED`, which `api/chat` catches before anything is sent to the page.
 3. Group results by `section_id`; score each unique section by its **max child chunk similarity**.
 4. Select the **top 5 unique parent sections** and fetch their `content` + `heading_path` from `document_sections`.
 5. Legacy chunks with `null section_id` (pre-Stage-3 documents) pass through as direct context fallback.

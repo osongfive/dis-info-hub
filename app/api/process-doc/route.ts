@@ -516,6 +516,7 @@ export async function POST(req: NextRequest) {
     // debug block that reads './test/data/05-versions-space.pdf' when
     // `module.parent` is null (true under the Next.js bundler), which throws
     // ENOENT in production and hangs uploads. The lib entry is the parser only.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- see above
     const pdfParse = require('pdf-parse/lib/pdf-parse.js');
 
     const _t0 = Date.now();
