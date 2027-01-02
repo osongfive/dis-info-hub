@@ -34,12 +34,12 @@ export async function POST(req: NextRequest) {
 
     const resend = new Resend(resendApiKey);
     
-    // We send emails to the default ADMIN_EMAIL or info@dis.sc.kr fallback
-    const targetEmail = process.env.ADMIN_EMAIL || 'info@dis.sc.kr';
+    // Requests go to the developer: the school does not run this site
+    const targetEmail = process.env.ADMIN_EMAIL || '2029jalee@dis.sc.kr';
 
-    // Send email to the school admin
+    // Send email to the developer
     const { error: sendError } = await resend.emails.send({
-      from: 'DIS Privacy <onboarding@resend.dev>',
+      from: 'DIS Information Hub <onboarding@resend.dev>',
       to: targetEmail,
       subject: `New Privacy Request: ${requestType.replace(/[\r\n]+/g, ' ')}`,
       html: `
@@ -58,19 +58,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Failed to send the request' }, { status: 502 });
     }
 
-    // Send confirmation to the requester. The school already has the request, so a failure is only logged.
+    // Send confirmation to the requester. The developer already has the request, so a failure is only logged.
     try {
       const { error: confirmError } = await resend.emails.send({
-        from: 'DIS Privacy <onboarding@resend.dev>',
+        from: 'DIS Information Hub <onboarding@resend.dev>',
         to: email,
         subject: `Confirmation: Your Privacy Request received`,
         html: `
           <h2>Request Received</h2>
           <p>Hello ${escapeHtml(name)},</p>
-          <p>This is an automated confirmation that Daegu International School has received your data privacy request regarding: <strong>${escapeHtml(requestType)}</strong>.</p>
-          <p>As per the Personal Information Protection Act (PIPA), we will process your request and respond within 10 business days.</p>
+          <p>This is an automated confirmation that the DIS Information Hub, an unofficial site not run by Daegu International School, has received your data privacy request regarding: <strong>${escapeHtml(requestType)}</strong>.</p>
+          <p>We will respond within 10 days.</p>
           <br />
-          <p>Best regards,<br/>Daegu International School</p>
+          <p>Best regards,<br/>The developer of the DIS Information Hub</p>
         `
       });
 

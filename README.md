@@ -2,6 +2,7 @@
 
 <div align="center">
   <p><strong>The Intelligence Layer for Daegu International School.</strong></p>
+  <p>Unofficial: an independent project, not run or approved by the school.</p>
   <i>"A centralized, AI-powered single source of truth for students, parents, and staff."</i>
   <br />
   <br />

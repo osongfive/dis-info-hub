@@ -41,7 +41,7 @@ The database is **hosted Supabase PostgreSQL** with the `pgvector` extension for
 - Deletion attempts to remove the storage object best-effort (non-fatal on failure).
 
 ## Automation
-- `pg_cron` daily job expunges `search_queries` older than 12 months to satisfy PIPA Art. 15. The job definition lives in Supabase, **not in the repository**.
+- `pg_cron` daily job expunges `search_queries` older than 12 months to satisfy PIPA Art. 15. The job definition lives in Supabase, **not in the repository**. The jobs for ratings, access requests, the analytics cache and unused sign-ins are in `supabase/migrations/20270103_personal_data_cleanup.sql`.
 
 ## Schema management caveats
 - No migration files → no reviewable history of schema evolution. *(Stage 3 onward: SQL is versioned under `supabase/migrations/` but still executed manually in the Supabase SQL Editor — see the file headers.)*

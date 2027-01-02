@@ -12,17 +12,18 @@ export default function TermsPage() {
         <EnglishOnlyNote />
         <div lang="en" className="legal">
           <h1>Terms of Service</h1>
-          <p className="mt-3 text-muted-foreground">Last Updated: March 2026</p>
+          <p className="mt-3 text-muted-foreground">Last Updated: January 2027</p>
 
           <section>
             <h2>1. Acceptance of Terms</h2>
-            <p>These Terms of Service (&quot;Terms&quot;) constitute a legally binding agreement between you (&quot;User&quot;) and <strong>Daegu International School (&quot;DIS&quot;)</strong>. By accessing or using the Service, you agree to be bound by these Terms and the Privacy Policy.</p>
+            <p>These Terms of Service (&quot;Terms&quot;) constitute a legally binding agreement between you (&quot;User&quot;) and <strong>the independent developer of the DIS Information Hub</strong> (&quot;the Developer&quot;). Daegu International School (&quot;DIS&quot;) is not a party to them. By accessing or using the Service, you agree to be bound by these Terms and the Privacy Policy.</p>
             <p>If you are a minor, these Terms must be read and accepted by a parent or legal guardian on your behalf.</p>
           </section>
 
           <section>
             <h2>2. Description of Service</h2>
-            <p>The DIS Information Hub is an AI-assisted document retrieval tool. It enables users to submit natural-language questions and receive answers sourced exclusively from official DIS documents.</p>
+            <p>The DIS Information Hub is an AI-assisted document retrieval tool. It enables users to submit natural-language questions and receive answers based on DIS documents and the DIS school calendar.</p>
+            <p><strong>Unofficial:</strong> The Service is an independent project. DIS does not run it and has not reviewed or approved it.</p>
             <div className="mt-4 rounded-xl bg-secondary p-6">
               <p><strong>Not a substitute for official communication:</strong> The Service is a convenience tool only. In any conflict between a Service response and official DIS communications, the official communication prevails.</p>
             </div>
@@ -78,7 +79,7 @@ export default function TermsPage() {
 
           <section>
             <h2>8. Limitation of Liability</h2>
-            <p>DIS, its officers, and agents shall not be liable for any indirect, incidental, or consequential damages arising from the use of or inability to use the Service, including AI inaccuracies or third-party service failures.</p>
+            <p>The Developer shall not be liable for any indirect, incidental, or consequential damages arising from the use of or inability to use the Service, including AI inaccuracies or third-party service failures.</p>
           </section>
 
           <section>
@@ -89,8 +90,7 @@ export default function TermsPage() {
           <section>
             <h2>10. Contact Information</h2>
             <p>For questions regarding these Terms, please contact:</p>
-            <p className="mt-3">Email: info@dis.sc.kr (attn: CPO)</p>
-            <p>Technical Support: 2029jalee@dis.sc.kr</p>
+            <p className="mt-3">Email: 2029jalee@dis.sc.kr</p>
           </section>
         </div>
       </main>

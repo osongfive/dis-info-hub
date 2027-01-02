@@ -96,7 +96,6 @@ export async function POST(req: NextRequest) {
       }
     } else {
       console.warn('[ACCESS REQUEST] Missing RESEND_API_KEY. Notification logged but not emailed.');
-      console.log(`[ACCESS REQUEST] Pending Request: ${name} (${email}) - Reason: ${reason}`);
     }
 
     return NextResponse.json({ success: true });

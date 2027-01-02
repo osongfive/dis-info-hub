@@ -2,7 +2,7 @@
   "site": {
     "name": "DIS Information Hub",
     "school": "Daegu International School",
-    "description": "Ask a question about Daegu International School and get an answer from the school’s own documents, in English or Korean."
+    "description": "Ask a question about Daegu International School and get an answer from the school’s own documents, in English or Korean. Unofficial site."
   },
   "nav": {
     "label": "Main",
@@ -25,17 +25,17 @@
     "privacy": "Privacy policy",
     "rights": "See, correct or delete your data",
     "terms": "Terms of service",
-    "ai": "This service uses AI. Data may be processed outside Korea, in the United States."
+    "ai": "Unofficial site, not run by Daegu International School. This service uses AI. Data may be processed outside Korea, in the United States and Japan."
   },
   "notice": {
     "label": "Privacy notice",
-    "text": "We collect your questions to answer you and improve this service, and your IP address to keep it secure. Data may be processed in the United States. Questions are kept for up to 12 months.",
+    "text": "We keep questions for up to 12 months to improve this service, and use your IP address for security. Data may be processed in the US and Japan. Please leave out personal details.",
     "policy": "Privacy policy",
     "accept": "Got it"
   },
   "home": {
     "title": "How can we help?",
-    "lede": "Answers from DIS documents, in English or Korean.",
+    "lede": "Answers from DIS documents. Unofficial site, not run by the school.",
     "placeholder": "Ask about schedules, uniforms, credits or health",
     "inputLabel": "Ask a question",
     "submit": "Search",
@@ -123,7 +123,7 @@
     "noFile": "No file",
     "searchIn": "Search in",
     "allDocuments": "All documents",
-    "note": "AI writes answers from DIS documents and the school calendar.",
+    "note": "Unofficial site, not run by DIS. AI writes answers from DIS documents and the school calendar.",
     "errorSearch": "Sorry, the documents could not be searched. Please try again.",
     "errorTooMany": "Too many requests. Please wait a minute and try again.",
     "errorQuestion": "Please enter a question of up to 500 characters.",
@@ -165,7 +165,7 @@
   },
   "about": {
     "title": "About this site",
-    "lede": "DIS Information Hub answers questions about Daegu International School using the school’s own documents. It is for students, parents and staff.",
+    "lede": "DIS Information Hub answers questions about Daegu International School using the school’s own documents. It is for students, parents and staff. It is an independent project: the school does not run it and has not approved it.",
     "stepsTitle": "How an answer is made",
     "step1Title": "You ask",
     "step1Text": "Type a question in English or Korean. You do not need an account.",

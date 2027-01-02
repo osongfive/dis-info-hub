@@ -3,7 +3,7 @@ import { Noto_Sans_KR, Public_Sans } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
-import { Analytics } from '@vercel/analytics/next'
+import { VisitStatistics } from '@/components/visit-statistics'
 import '../globals.css'
 import { Footer } from '@/components/footer'
 import { PrivacyBanner } from '@/components/privacy-banner'
@@ -57,7 +57,7 @@ export default async function RootLayout({ children, params }: Props) {
           </div>
           <Toaster theme="light" />
         </NextIntlClientProvider>
-        <Analytics />
+        <VisitStatistics />
       </body>
     </html>
   )

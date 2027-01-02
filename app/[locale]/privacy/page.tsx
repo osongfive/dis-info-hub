@@ -17,22 +17,22 @@ export default function PrivacyPage() {
 
           <div className="mt-8 rounded-xl bg-secondary p-6">
             <p>
-              <strong>Legal Notice:</strong> This document constitutes a comprehensive legal framework for the DIS Information Hub. It is drafted in compliance with Korea&apos;s Personal Information Protection Act (PIPA), the AI Basic Act, the Network Act, and COPPA.
+              <strong>Unofficial site:</strong> The DIS Information Hub is an independent project. Daegu International School does not run it and has not reviewed or approved it or this policy.
             </p>
           </div>
 
           <section>
-            <h2>1. Introduction, Identity of the Data Controller, and Scope</h2>
-            <p>This Privacy Policy (&quot;Policy&quot;) is published by <strong>Daegu International School (&quot;DIS&quot;)</strong>, acting as the Data Controller for the DIS Information Hub (&quot;the Service&quot;). The Service is an AI-assisted search tool that enables students, parents, and staff to query official DIS documents using natural language and receive sourced answers.</p>
-            <p>This Policy applies to all personal information processed in connection with the Service, regardless of access method. It is published in compliance with PIPA, the AI Basic Act, the Network Act, and COPPA.</p>
+            <h2>1. Introduction, Who Is Responsible, and Scope</h2>
+            <p>This Privacy Policy (&quot;Policy&quot;) is published by <strong>the independent developer of the DIS Information Hub</strong> (&quot;the Developer&quot;), who is responsible for the personal information processed by the DIS Information Hub (&quot;the Service&quot;). The Service is an AI-assisted search tool that enables students, parents, and staff to query documents of Daegu International School (&quot;DIS&quot;) using natural language and receive sourced answers.</p>
+            <p>This Policy applies to all personal information processed in connection with the Service, regardless of access method. It is written with Korea&apos;s Personal Information Protection Act (PIPA) in mind.</p>
           </section>
 
           <section>
             <h2>2. Definitions</h2>
             <ul>
               <li><strong>Personal Information:</strong> Any information that relates to an identified or identifiable natural person, including name, IP address, device identifiers, and query content.</li>
-              <li><strong>Data Controller:</strong> Daegu International School — the entity that determines the purposes and means of processing.</li>
-              <li><strong>Data Processor:</strong> Third-party entities that process data on behalf of DIS, including Supabase Inc. and Groq, Inc.</li>
+              <li><strong>Data Controller:</strong> The Developer, who determines the purposes and means of processing.</li>
+              <li><strong>Data Processor:</strong> Third-party entities that process data on behalf of the Developer, including Supabase Inc., Groq, Inc., Vercel Inc., and Resend.</li>
               <li><strong>User:</strong> Any individual who accesses or uses the Service.</li>
               <li><strong>Minor Under 14:</strong> A user under 14 years of age, for whom parental or legal guardian consent is mandatory under Korean law.</li>
             </ul>
@@ -42,9 +42,9 @@ export default function PrivacyPage() {
             <h2>3. Legal Basis for Processing</h2>
             <p>The Service processes personal information on the following bases:</p>
             <ul>
-              <li><strong>Consent (PIPA Art. 15(1)(1)):</strong> Explicit consent for identifiable information. For users under 14, guardian consent is required.</li>
+              <li><strong>Consent (PIPA Art. 15(1)(1)):</strong> When you choose to send a question, a rating, or a request.</li>
               <li><strong>Legitimate Interests (PIPA Art. 15(1)(6)):</strong> Necessary for secure operation (server logs, IP recording).</li>
-              <li><strong>Contract Performance:</strong> For DIS staff accessing administrative features.</li>
+              <li><strong>Contract Performance:</strong> For administrators using the management features.</li>
               <li><strong>Legal Obligation:</strong> Compliance with applicable laws or lawful requests from authorities.</li>
             </ul>
           </section>
@@ -64,25 +64,53 @@ export default function PrivacyPage() {
                 <tbody>
                   <tr>
                     <td>Query Text</td>
-                    <td>Natural-language questions</td>
-                    <td>Generate AI response</td>
+                    <td>Natural-language questions and their time, stored without your name or IP address</td>
+                    <td>Generate AI response, identify common questions</td>
                     <td>Up to 12 months</td>
                   </tr>
                   <tr>
                     <td>IP Address</td>
                     <td>Internet protocol address</td>
                     <td>Security, abuse prevention</td>
-                    <td>90 days</td>
+                    <td>Up to 90 days</td>
                   </tr>
                   <tr>
-                    <td>Session Data</td>
-                    <td>Timestamps, response times</td>
-                    <td>System performance</td>
-                    <td>30 days</td>
+                    <td>Answer Ratings</td>
+                    <td>Thumbs up or down, and the start of the rated answer</td>
+                    <td>Improve answers</td>
+                    <td>Up to 12 months</td>
+                  </tr>
+                  <tr>
+                    <td>Visit Statistics</td>
+                    <td>Page, referring site, approximate location, browser, and device type, without cookies or questions</td>
+                    <td>Understand how the Service is used</td>
+                    <td>Visitor identifier discarded after 24 hours</td>
+                  </tr>
+                  <tr>
+                    <td>Administrator Access Requests</td>
+                    <td>Name, email address, and reason</td>
+                    <td>Decide who may manage documents</td>
+                    <td>Up to 12 months</td>
+                  </tr>
+                  <tr>
+                    <td>Administrator Accounts</td>
+                    <td>Email address, and sign-in times with IP address</td>
+                    <td>Secure sign-in</td>
+                    <td>While the account exists; unused sign-ins up to 90 days</td>
+                  </tr>
+                  <tr>
+                    <td>Privacy Rights Requests</td>
+                    <td>Name, email address, and request details</td>
+                    <td>Answer the request</td>
+                    <td>Sent by email, not stored in the Service; up to 30 days at the email provider</td>
                   </tr>
                 </tbody>
               </table>
             </div>
+            <p>
+              Your chats are also saved in your own browser so that you can return to them. They stay there until you delete them in the chat list or clear your browser data, so delete them on a shared computer. Cookies are used only to remember your language and to keep administrators signed in.
+            </p>
+            <p>Please do not include names or other personal details in your questions.</p>
           </section>
 
           <section>
@@ -90,7 +118,7 @@ export default function PrivacyPage() {
             <p>Information collected is used solely for:</p>
             <ul>
               <li><strong>Providing the Service:</strong> Processing queries to retrieve relevant document passages.</li>
-              <li><strong>Anonymised Analytics:</strong> Identifying common questions to improve school documentation.</li>
+              <li><strong>Anonymised Analytics:</strong> Identifying common questions to improve school documentation. Authorized administrators can read submitted questions, and Groq is used to sort them by topic.</li>
               <li><strong>Security:</strong> Detecting abuse, prompt injection, and unauthorised access.</li>
               <li><strong>AI Transparency:</strong> Notifying users that AI is being used as required by the AI Basic Act.</li>
             </ul>
@@ -98,13 +126,15 @@ export default function PrivacyPage() {
 
           <section>
             <h2>6. Overseas Data Transfers</h2>
-            <p>DIS utilizes the following third-party processors located outside Korea:</p>
+            <p>The Service uses the following third-party processors located outside Korea:</p>
             <ul>
-              <li><strong>Supabase Inc. (USA):</strong> Database, file storage, vector search, and converting questions and documents into a searchable form.</li>
+              <li><strong>Supabase Inc. (USA):</strong> Database, file storage, vector search, and converting questions and documents into a searchable form. The database is located in Japan.</li>
               <li><strong>Groq, Inc. (USA):</strong> AI model inference, including translating questions and writing answers.</li>
+              <li><strong>Vercel Inc. (USA):</strong> Website hosting and visit statistics.</li>
+              <li><strong>Resend (USA):</strong> Sending emails about administrator access and privacy rights requests.</li>
             </ul>
             <p>
-              Users are notified at the point of first use that query data may be processed by servers located in the United States.
+              Users are notified at the point of first use that query data may be processed by servers located in the United States and Japan.
             </p>
           </section>
 
@@ -113,16 +143,17 @@ export default function PrivacyPage() {
             <p>Personal information is destroyed without delay once the purpose is fulfilled or the retention period expires:</p>
             <ul>
               <li><strong>Query records:</strong> Up to 12 months, then deleted.</li>
-              <li><strong>IP logs:</strong> 90 days.</li>
+              <li><strong>Answer ratings and administrator access requests:</strong> Up to 12 months, then deleted.</li>
+              <li><strong>IP logs:</strong> Up to 90 days.</li>
             </ul>
           </section>
 
           <section>
             <h2>8. Children&apos;s Privacy</h2>
-            <p>The DIS Information Hub is operated within a school environment and complies with PIPA Art. 22(6) and COPPA.</p>
+            <p>The Service does not ask for a name or age, and it does not verify guardian consent.</p>
             <ul>
-              <li><strong>Under 14:</strong> No personal information is collected without verifiable guardian consent.</li>
-              <li><strong>Under 13 (COPPA):</strong> Principles are observed given DIS&apos;s affiliation with Lee Academy (USA).</li>
+              <li><strong>Under 14:</strong> Use the Service only with the consent of a parent or legal guardian, and do not enter personal information.</li>
+              <li><strong>Parents and guardians:</strong> Use the form below to ask for a child&apos;s question to be found or deleted.</li>
             </ul>
           </section>
 
@@ -133,18 +164,16 @@ export default function PrivacyPage() {
 
           <section>
             <h2>10. Your Rights</h2>
-            <p>Under PIPA, you have the right to access, rectify, erase, or suspend processing of your personal information. These rights may be exercised by contacting the Chief Privacy Officer.</p>
+            <p>Under PIPA, you have the right to access, rectify, erase, or suspend processing of your personal information. These rights may be exercised with the form below or by email. Questions are not linked to your name, so please include the wording and the approximate date of a question you want found or deleted.</p>
           </section>
 
           <section>
-            <h2>11. Chief Privacy Officer and Contact</h2>
-            <p>DIS has designated a Chief Privacy Officer (CPO) to oversee compliance:</p>
+            <h2>11. Contact</h2>
+            <p>The Developer answers questions about this policy and your personal information:</p>
             <div className="mt-4 space-y-1 rounded-xl bg-secondary p-6">
-              <p><strong>Email:</strong> info@dis.sc.kr</p>
-              <p><strong>Technical Support:</strong> 2029jalee@dis.sc.kr</p>
-              <p><strong>Phone:</strong> +82-53-980-2100</p>
-              <p><strong>Address:</strong> 22, Palgong-ro 50-gil, Dong-gu, Daegu, 41021, Republic of Korea</p>
+              <p><strong>Email:</strong> 2029jalee@dis.sc.kr</p>
             </div>
+            <p>Please do not send these requests to the DIS office. The school does not hold this data.</p>
           </section>
 
           <hr className="my-16 border-t-2 border-border" />
@@ -154,7 +183,7 @@ export default function PrivacyPage() {
               <h2 className="!mt-0">Privacy Rights Request</h2>
               <p className="text-muted-foreground">
                 Use the form below to exercise your rights under PIPA (Personal Information Protection Act). 
-                Requests are processed by the DIS Chief Privacy Officer.
+                Requests are handled by the Developer, not by DIS.
               </p>
             </div>
             

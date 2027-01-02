@@ -48,7 +48,7 @@ export function PrivacyRightsForm() {
       setIsSubmitted(true);
       toast.success(<span lang="en">Privacy request submitted successfully.</span>);
     } catch (error) {
-      toast.error(<span lang="en">Failed to submit request. Please try again or email info@dis.sc.kr directly.</span>);
+      toast.error(<span lang="en">Failed to submit request. Please try again or email 2029jalee@dis.sc.kr directly.</span>);
     } finally {
       setIsSubmitting(false);
     }
@@ -59,7 +59,7 @@ export function PrivacyRightsForm() {
       <div className="rounded-xl border border-success/40 p-6 sm:p-8">
         <h3 tabIndex={-1} ref={focusElement} className="outline-none mb-2 text-xl font-bold text-success">Request Received</h3>
         <p>
-          Your request has been received. DIS will respond within 10 business days as per PIPA. For tech support: 2029jalee@dis.sc.kr.
+          Your request has been received. The developer of this site will respond within 10 days. Questions: 2029jalee@dis.sc.kr.
         </p>
         <Button 
           variant="outline" 
