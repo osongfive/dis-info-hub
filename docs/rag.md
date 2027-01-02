@@ -62,12 +62,12 @@ The active ingestion path (`api/process-doc` POST) now uses the Stage 2 structur
 2. Retrieve **Top K=50 child chunks** via the unchanged `match_document_chunks` RPC (vector cosine similarity, floor 0.79, optional category filter).
    - Unrelated questions are refused with a fixed text and no sources: without the model when nothing passes the floor, otherwise when the model's reply is the word `UNRELATED`, which `api/chat` catches before anything is sent to the page.
 3. Group results by `section_id`; score each unique section by its **max child chunk similarity**.
-4. Select the **top 5 unique parent sections** and fetch their `content` + `heading_path` from `document_sections`.
+4. Fetch the matched sections from `document_sections` and select the **top 5 unique parent sections**, leaving out table-of-contents pages: they name every topic but answer nothing.
 5. Legacy chunks with `null section_id` (pre-Stage-3 documents) pass through as direct context fallback.
 
 ## Context augmentation
 - Retrieved chunk contents joined with `\n\n`.
-- **Calendar augmentation**: if the query contains date/event keywords, upcoming `calendar_events` are appended as extra context and a synthetic "Live School Calendar" source is added.
+- **Calendar augmentation**: if the query contains date/event keywords, upcoming `calendar_events` are appended as extra context and a calendar source is added. The feed repeats an all-day event for each of its days; those rows are joined into one line. The next 20 events are sent, plus later ones that share a word with the (translated) question, 50 at most. Longer lists made the smallest model mix up events.
 - Sources are deduplicated by document title (chunk metadata: `document_title`, `document_category`, `document_file_url`).
 
 ## Prompting
@@ -76,7 +76,7 @@ The active ingestion path (`api/process-doc` POST) now uses the Stage 2 structur
 - `temperature: 0.1`.
 
 ## Caching
-Exact-match `search_cache` lookup (≤7 days old) short-circuits the entire pipeline and returns a single non-streamed payload. After a streamed response completes, the answer is inserted into the cache asynchronously. There is **no invalidation** when documents change (see `technical-debt.md`).
+Exact-match `search_cache` lookup (≤7 days old) short-circuits the entire pipeline and returns a single non-streamed payload. After a streamed response completes, the answer is inserted into the cache asynchronously. The cache is cleared when a document is indexed or deleted. Calendar answers are never cached.
 
 ## Model routing
 See `architecture.md` → "Model routing — Triple-Guard". The same Groq client also handles Korean→English translation (`gpt-oss-20b`) before retrieval.
@@ -87,13 +87,24 @@ See `architecture.md` → "Model routing — Triple-Guard". The same Groq client
 - **Embedding batch size is 100** (not 10). HF Inference API tolerates ≥100 concurrent requests. This cuts sequential rounds from ~38 to ~4, keeping total ingestion under Vercel Hobby's 10s serverless limit.
 
 ## Current limitations
-- **No hybrid search.** Retrieval is vector-only; the BM25/RRF component from `implementation_plan.md` is deferred.
+- **No hybrid search.** Retrieval is vector-only; the BM25/RRF component from `implementation_plan.md` is deferred. An offline simulation (January 2027) found no gain from it.
 - **No section embeddings.** Scoring uses max child chunk similarity only.
 - **No document versioning or active-state filtering.** `documents.version` / `is_active` columns from the plan are not implemented.
-- **No formal retrieval evaluation.** The 20–30 question Recall@5 benchmark has not been run.
-- No cache invalidation on document re-upload/delete.
+- **No follow-up questions.** Each question is answered on its own, without the earlier messages.
+- **Section labels can be wrong.** `heading_path` often carries an unrelated parent heading from the PDF text.
+- **The calendar is synced by hand** from the admin page, and the feed covers about three months.
+
+## Retrieval evaluation (January 2027)
+A section counts as right if it holds the answer. Answers were not scored.
+
+| Questions | Right section in top 5 |
+|---|---|
+| 30 everyday questions | 30 |
+| 20 harder ones (names, codes, prices) | 19 |
+| 8 of the everyday ones in Korean | 8 |
+| 43 real visitor questions | 39 |
 
 ## RAG status
-Stages 2–4 are complete, validated, and deployed. PDF ingestion works in production on Vercel Hobby. **RAG work is intentionally paused.** The immediate project priority is site presentation/UI.
+Stages 2–4 are complete, validated, and deployed. PDF ingestion works in production on Vercel Hobby. The branch is merged into `main`.
 
 Branch: `feat/semantic-parent-child-rag`. Key commits: Stage 3 schema+ingestion (`3fb6c02`), Stage 4 retrieval (`e8101d2`), diagnostic logging+batchSize (`b7c4aa5`), jsdom fix (`008f1ac`).

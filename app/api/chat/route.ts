@@ -19,8 +19,64 @@ function formatEventStart(startTime: string): string {
     timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   });
   // Midnight in Seoul means an all-day event.
-  return time === '00:00' ? date : `${date}, ${time}`;
+  return time === '00:00' ? `${date}, all day` : `${date}, ${time}`;
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const NEXT_EVENTS = 20;
+const MAX_EVENTS = 50;
+// Words of a question that say nothing about which event is meant.
+const COMMON_WORDS = new Set(
+  'the and are for how what when which who will does did has have there this that from with about school dis day date time event calendar schedule next upcoming month week year'.split(' ')
+);
+const wordsOf = (text: string) =>
+  (text.toLowerCase().match(/[a-z]{3,}/g) || []).map(word => word.replace(/s$/, ''));
+
+// One line per event, from entries ordered by start time. The school feed
+// repeats an all-day event for each of its days, and skips the weekend; those
+// entries are joined so that they do not crowd out later events. The list holds
+// the next events, and later ones only if they share a word with the question:
+// with a longer list the smaller models mix up events.
+function formatEvents(
+  question: string,
+  events: { title: string; start_time: string; location: string | null; description: string | null }[]
+): string {
+  type Run = { event: (typeof events)[number]; last: string };
+  const runs: Run[] = [];
+  const latest = new Map<string, Run>();
+
+  for (const event of events) {
+    const start = formatEventStart(event.start_time);
+    const run = latest.get(event.title);
+    const gap = run ? (Date.parse(event.start_time) - Date.parse(run.last)) / DAY_MS : 0;
+    const isAllDay = start.endsWith('all day');
+    if (run && isAllDay && (gap === 1 || (gap === 3 && start.startsWith('Monday')))) {
+      run.last = event.start_time;
+    } else {
+      const next = { event, last: event.start_time };
+      runs.push(next);
+      latest.set(event.title, next);
+    }
+  }
+
+  const asked = new Set(wordsOf(question).filter(word => !COMMON_WORDS.has(word)));
+  return runs
+    .map(({ event, last }) => {
+      let when = formatEventStart(event.start_time);
+      if (last !== event.start_time) {
+        // Days that are over are not in the list, so the first day is unknown by then.
+        const begun = Date.parse(event.start_time) <= Date.now();
+        when = `${begun ? 'already started, until' : `${when.replace(', all day', '')} to`} ${formatEventStart(last)}`;
+      }
+      return `- ${event.title} (${when})${event.location ? ' @ ' + event.location : ''}${event.description ? ': ' + event.description : ''}`;
+    })
+    .filter((line, i) => i < NEXT_EVENTS || wordsOf(line).some(word => asked.has(word)))
+    .slice(0, MAX_EVENTS)
+    .join('\n');
+}
+
+// Contents pages name every topic but answer nothing.
+const CONTENTS_PAGE = /Table of Contents(?: \(Part \d+\))?$/i;
 
 // The model's whole reply to a question that is not about the school. Never shown.
 const UNRELATED = 'UNRELATED';
@@ -154,13 +210,14 @@ export async function POST(req: NextRequest) {
         .select('*')
         .gte('end_time', now)
         .order('start_time', { ascending: true })
-        .limit(20);
+        .limit(1000);
       if (eventsError) console.error('Calendar lookup error:', eventsError);
 
       if (events && events.length > 0) {
-        calendarContext = "\n\nUPCOMING SCHOOL EVENTS AND CALENDAR:\n" + events.map(e => {
-          return `- ${e.title} (${formatEventStart(e.start_time)})${e.location ? ' @ ' + e.location : ''}${e.description ? ': ' + e.description : ''}`;
-        }).join('\n');
+        const today = new Date().toLocaleDateString('en-US', {
+          timeZone: 'Asia/Seoul', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+        });
+        calendarContext = `\n\nUPCOMING SCHOOL EVENTS AND CALENDAR (today is ${today}):\n${formatEvents(textToEmbed, events)}`;
         
         calendarSources.push({
           title: "Official School Calendar (Live Feed)",
@@ -211,24 +268,28 @@ export async function POST(req: NextRequest) {
       score: Math.max(...chunks.map((c: any) => c.similarity ?? 0)),
     }));
     sectionScores.sort((a, b) => b.score - a.score);
-    const topSections = sectionScores.slice(0, 5); // Top 5 unique parent sections
 
-    // Fetch the parent section content for the selected sections.
+    // Fetch the matched sections and keep the top 5 that are not contents pages.
     const sectionContentMap: Record<string, { heading_path: string; content: string }> = {};
-    if (topSections.length > 0) {
+    if (sectionScores.length > 0) {
       const { data: secRows, error: secError } = await supabase
         .from('document_sections')
         .select('id, heading_path, content')
-        .in('id', topSections.map(s => s.section_id));
+        .in('id', sectionScores.map(s => s.section_id));
       if (secError) throw secError;
-      for (const s of secRows || []) {
-        sectionContentMap[s.id] = { heading_path: s.heading_path, content: s.content };
+      const sections = new Map((secRows || []).map(s => [s.id, s]));
+      const topSections = sectionScores
+        .map(s => sections.get(s.section_id))
+        .filter(s => s && !CONTENTS_PAGE.test(s.heading_path))
+        .slice(0, 5); // Top 5 unique parent sections
+      for (const s of topSections) {
+        if (s) sectionContentMap[s.id] = { heading_path: s.heading_path, content: s.content };
       }
     }
 
     // Build LLM context: each selected parent section appears exactly once
     // (deduplicated by section_id), followed by legacy chunks as fallback.
-    const sectionContextParts = topSections
+    const sectionContextParts = sectionScores
       .map(s => sectionContentMap[s.section_id])
       .filter(Boolean)
       .map(s => `[Section: ${s.heading_path}]\n${s.content}`);
