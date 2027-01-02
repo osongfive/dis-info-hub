@@ -3,7 +3,7 @@
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
 import { marked } from "marked";
-import DOMPurify from "isomorphic-dompurify";
+import DOMPurify from "dompurify"; // Browser only: the isomorphic version loads jsdom, which crashes on Vercel
 import { ExternalLink, RefreshCw, Trash2, Upload } from "lucide-react";
 import {
   AlertDialog,

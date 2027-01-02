@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { ThumbsUp, ThumbsDown } from "lucide-react";
-import DOMPurify from "isomorphic-dompurify";
+import DOMPurify from "dompurify"; // Browser only: the isomorphic version loads jsdom, which crashes on Vercel
 import { useTranslations } from "next-intl";
 import { documentName } from "@/lib/documents";
 
