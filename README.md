@@ -169,30 +169,6 @@ Other tables: `calendar_events`, `feedback`, `admin_access_requests` and `analyt
 
 Uploaded documents are stored in Supabase Storage, not in this repository.
 
-## 🚀 Running It Locally
-
-```bash
-npm install
-npm run dev     # http://localhost:3000
-npm run lint
-npm run build   # also checks types
-```
-
-Create `.env.local` with:
-
-| Variable | Needed for |
-| :--- | :--- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project address |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable key |
-| `SUPABASE_SECRET_KEY` | Server database access and the `embed` function (`sb_secret_...`) |
-| `GROQ_API_KEY` | Answers and translation |
-| `RESEND_API_KEY` | Emails for access and privacy requests |
-| `ADMIN_EMAIL` | Who receives those emails |
-| `NEXT_PUBLIC_SITE_URL` | Links inside emails |
-
-- `supabase/migrations/` does not contain the whole database, so a new Supabase project cannot be built from this repository alone.
-- Deploy the search function with `supabase functions deploy embed`. Pushing to `main` updates the website but not this function.
-
 ## ⚖️ Security, Ethics & Privacy
 
 This project is built with **Privacy by Design** in mind:
