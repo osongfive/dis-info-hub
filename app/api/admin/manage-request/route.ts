@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { createAdminClient } from '@/lib/supabase/server';
-import { ADMIN_EMAILS, requireAdmin } from '@/lib/auth';
+import { checkIsOwner, requireAdmin } from '@/lib/auth';
 import { escapeHtml } from '@/lib/security';
 
 export async function POST(req: Request) {
@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     const admin = await requireAdmin();
 
     // Admins approved through this route must not be able to approve others
-    if (!ADMIN_EMAILS.includes(admin.email ?? '')) {
+    if (!checkIsOwner(admin)) {
       return NextResponse.json({ error: 'Only the main administrator can manage access requests.' }, { status: 403 });
     }
 
@@ -43,12 +43,15 @@ export async function POST(req: Request) {
     if (action === 'approve') {
       const email = String(request.email).trim().toLowerCase();
       let userId: string | undefined;
+      let alreadyOwner = false;
 
       for (let page = 1; !userId; page++) {
         const { data, error: listError } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 1000 });
         if (listError) throw listError;
         if (data.users.length === 0) break;
-        userId = data.users.find(u => u.email?.trim().toLowerCase() === email)?.id;
+        const account = data.users.find(u => u.email?.trim().toLowerCase() === email);
+        userId = account?.id;
+        alreadyOwner = checkIsOwner(account);
       }
 
       if (!userId) {
@@ -58,10 +61,13 @@ export async function POST(req: Request) {
         );
       }
 
-      const { error: roleError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
-        app_metadata: { role: 'admin' }
-      });
-      if (roleError) throw roleError;
+      // Writing "admin" over "owner" would leave nobody to approve requests
+      if (!alreadyOwner) {
+        const { error: roleError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+          app_metadata: { role: 'admin' }
+        });
+        if (roleError) throw roleError;
+      }
       console.log(`[APPROVAL] Granted admin role to ${request.email}`);
     }
 
@@ -101,7 +107,7 @@ export async function POST(req: Request) {
                 </p>
               </div>
 
-              <a href="${process.env.NEXT_PUBLIC_SITE_URL || 'https://dis-knowledge-hub.vercel.app'}/auth/login" 
+              <a href="${process.env.NEXT_PUBLIC_SITE_URL || 'https://v0-school-knowledge-search.vercel.app'}/auth/login" 
                  style="display: inline-block; background: #0f172a; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 600; margin-bottom: 24px;">
                 Access Admin Portal
               </a>

@@ -13,7 +13,7 @@ export default function PrivacyPage() {
         <EnglishOnlyNote />
         <div lang="en" className="legal">
           <h1>Privacy Policy</h1>
-          <p className="mt-3 text-muted-foreground">Last Updated: March 2026</p>
+          <p className="mt-3 text-muted-foreground">Last Updated: January 2027</p>
 
           <div className="mt-8 rounded-xl bg-secondary p-6">
             <p>
@@ -112,9 +112,8 @@ export default function PrivacyPage() {
             <h2>7. Data Storage and Retention</h2>
             <p>Personal information is destroyed without delay once the purpose is fulfilled or the retention period expires:</p>
             <ul>
-              <li><strong>Query records:</strong> Up to 12 months, then anonymised.</li>
+              <li><strong>Query records:</strong> Up to 12 months, then deleted.</li>
               <li><strong>IP logs:</strong> 90 days.</li>
-              <li><strong>Admin logs:</strong> 24 months for audit purposes.</li>
             </ul>
           </section>
 

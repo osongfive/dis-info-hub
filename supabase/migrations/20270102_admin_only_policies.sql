@@ -7,7 +7,8 @@ create schema if not exists private;
 revoke all on schema private from public;
 grant usage on schema private to authenticated;
 
--- Same rule as checkIsAdmin() in lib/auth.ts. Keep the email list in step with it.
+-- Same rule as checkIsAdmin() in lib/auth.ts.
+-- The main administrator has the role "owner", set by hand on their account.
 create or replace function private.is_admin()
 returns boolean
 language sql
@@ -20,8 +21,7 @@ as $$
     from auth.users u
     where u.id = (select auth.uid())
       and (
-        u.raw_app_meta_data ->> 'role' = 'admin'
-        or (u.email = 'osongfivestar@gmail.com' and u.email_confirmed_at is not null)
+        u.raw_app_meta_data ->> 'role' in ('admin', 'owner')
       )
   );
 $$;

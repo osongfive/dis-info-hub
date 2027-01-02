@@ -1,11 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
-export const ADMIN_EMAILS = ["osongfivestar@gmail.com"];
-
 /**
- * Checks if a user has administrative privileges.
- * Supports both email allowlist and role-based metadata.
+ * Checks if a user has administrative privileges: role "admin" or "owner".
+ * Keep private.is_admin() in the database in step with this.
  */
 export function checkIsAdmin(user: any): boolean {
   if (!user) return false;
@@ -13,7 +11,12 @@ export function checkIsAdmin(user: any): boolean {
   // Only app_metadata is trusted: users can edit their own user_metadata.
   const userRole = user.app_metadata?.role;
 
-  return ADMIN_EMAILS.includes(user.email ?? "") || userRole === "admin";
+  return userRole === "admin" || userRole === "owner";
+}
+
+/** The main administrator, who approves access requests. Set by hand in Supabase. */
+export function checkIsOwner(user: any): boolean {
+  return user?.app_metadata?.role === "owner";
 }
 
 /**

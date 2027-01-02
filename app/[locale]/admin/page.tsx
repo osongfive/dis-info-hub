@@ -80,6 +80,7 @@ export default function AdminPage() {
   const [documents, setDocuments] = useState<any[]>([]);
   const [requests, setRequests] = useState<any[]>([]);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [isOwner, setIsOwner] = useState(false);
   const [topQuestionsList, setTopQuestionsList] = useState<any[]>([]);
   const [totalQuestions, setTotalQuestions] = useState(0);
   const [isLoadingDocs, setIsLoadingDocs] = useState(true);
@@ -96,14 +97,11 @@ export default function AdminPage() {
   const params = useParams();
   const locale = params?.locale || "en";
 
-  const SUPER_ADMIN = 'osongfivestar@gmail.com';
-
   // Fetch data on load
-  const fetchData = async (email?: string, forceRefresh = false) => {
+  const fetchData = async (owner = isOwner, forceRefresh = false) => {
     setIsLoadingDocs(true);
     if (forceRefresh) setIsRefreshingAnalytics(true);
     const supabase = createClient();
-    const currentEmail = email || userEmail;
 
     // Fetch docs
     const { data: docs, error: docsError } = await supabase
@@ -176,8 +174,8 @@ export default function AdminPage() {
     }
     setIsRefreshingAnalytics(false);
 
-    // Fetch requests ONLY if Super Admin
-    if (currentEmail === SUPER_ADMIN) {
+    // Fetch requests ONLY for the main administrator
+    if (owner) {
       const { data: reqs } = await supabase
         .from('admin_access_requests')
         .select('*')
@@ -207,7 +205,10 @@ export default function AdminPage() {
         router.push(`/${locale}/auth/login?redirect=/${locale}/admin`);
       } else {
         setUserEmail(user.email || null);
-        fetchData(user.email);
+        // Only from getUser(): the saved session can hold an older role
+        const owner = user.app_metadata?.role === 'owner';
+        setIsOwner(owner);
+        fetchData(owner);
       }
       setIsInitialLoading(false);
     });
@@ -217,7 +218,7 @@ export default function AdminPage() {
       if (session) {
         setUserEmail(session.user.email || null);
         // Only re-fetch if we transitioned from no-email to having-email
-        if (!userEmail) fetchData(session.user.email);
+        if (!userEmail) fetchData();
       } else if (!isInitialLoading) {
         // ONLY redirect if we are sure the initial check is done and failed
         setUserEmail(null);
@@ -503,7 +504,6 @@ export default function AdminPage() {
 
   const pendingRequests = requests.filter(r => r.status === 'pending');
 
-  const isSuperAdmin = userEmail === SUPER_ADMIN;
   const indexedCount = documents.filter(d => d.status === 'indexed').length;
 
   if (isInitialLoading) {
@@ -526,7 +526,7 @@ export default function AdminPage() {
         </p>
 
         {/* Access Requests Management (Super Admin ONLY) */}
-        {isSuperAdmin && pendingRequests.length > 0 && (
+        {isOwner && pendingRequests.length > 0 && (
           <section id="pending-requests" className="mt-9 scroll-mt-24 rounded-xl border-2 border-primary px-5 py-6 sm:px-7">
             <h2 className={h2}>
               {pendingRequests.length === 1 ? "1 person is" : `${pendingRequests.length} people are`} asking for admin access
@@ -719,7 +719,7 @@ export default function AdminPage() {
             </section>
 
             {/* Calendar Sync */}
-            {isSuperAdmin && (
+            {isOwner && (
               <section>
                 <h2 className={h2}>School calendar</h2>
                 {calendarEvents.length > 0 ? (
