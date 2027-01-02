@@ -1,195 +1,64 @@
+import { useTranslations } from "next-intl";
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
-import {
-  Shield,
-  Users,
-  FileText,
-  Search,
-  ArrowRight,
-  CheckCircle,
-} from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { pageTitle } from "@/lib/metadata";
 
-const features = [
-  {
-    icon: Search,
-    title: "AI-Powered Search",
-    description:
-      "Our advanced AI technology searches through all official school documents to find accurate answers to your questions instantly.",
-  },
-  {
-    icon: FileText,
-    title: "Verified Sources",
-    description:
-      "Every answer is backed by official school documents. We show you exactly which document and page the information came from.",
-  },
-  {
-    icon: Shield,
-    title: "Privacy First",
-    description:
-      "Your questions and searches are private. We prioritize the security and privacy of all students, parents, and staff.",
-  },
-  {
-    icon: Users,
-    title: "For Everyone",
-    description:
-      "Designed for students, parents, teachers, and administrators to quickly find the information they need about school policies.",
-  },
-];
+export const generateMetadata = pageTitle("about");
 
-const forStudents = [
-  "Find graduation requirements quickly",
-  "Learn about club activities and how to join",
-  "Check exam schedules and academic policies",
-  "Understand the dress code and conduct rules",
-];
+const h2 = "text-[1.75rem] leading-tight font-bold tracking-[-0.015em]";
 
-const forAdmins = [
-  "Simple drag-and-drop document uploads",
-  "Automatic document indexing",
-  "Test questions to verify accuracy",
-  "Analytics on most asked questions",
-];
+export default function AboutPage() {
+  const t = useTranslations("about");
 
-export default async function AboutPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
   return (
-    <div className="flex min-h-screen flex-col">
+    <>
       <Navbar />
+      <main id="main" className="mx-auto max-w-[67.5rem] px-4 py-12 sm:px-6 lg:px-10 lg:py-20">
+        <h1 className="text-4xl font-bold tracking-[-0.02em] sm:text-[2.875rem] sm:leading-tight">{t("title")}</h1>
+        <p className="mt-4 max-w-[62ch] text-lg leading-relaxed text-muted-foreground sm:text-xl">{t("lede")}</p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Button asChild size="lg"><Link href="/search">{t("ask")}</Link></Button>
+          <Button asChild size="lg" variant="outline"><Link href="/documents">{t("browse")}</Link></Button>
+        </div>
 
-      <main className="flex-1">
-        {/* Hero Section */}
-        <section className="bg-gradient-to-b from-secondary/50 to-background px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="mx-auto max-w-4xl text-center">
-            <h1 className="text-balance text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              About School Knowledge Search
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg text-muted-foreground">
-              We make it easy for students, parents, and staff to find accurate
-              information from official school documents using AI-powered
-              search.
-            </p>
-          </div>
-        </section>
-
-        {/* Features Grid */}
-        <section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="mx-auto max-w-7xl">
-            <div className="text-center">
-              <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                How It Works
-              </h2>
-              <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-                Our platform combines official school documents with AI
-                technology to provide fast, accurate answers.
-              </p>
-            </div>
-
-            <div className="mt-12 grid gap-8 md:grid-cols-2">
-              {features.map((feature) => (
-                <div
-                  key={feature.title}
-                  className="flex gap-4 rounded-xl border border-border bg-card p-6 shadow-sm"
-                >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                    <feature.icon className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="mb-2 text-lg font-semibold text-foreground">
-                      {feature.title}
-                    </h3>
-                    <p className="text-muted-foreground">
-                      {feature.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* For Students & Admins */}
-        <section className="bg-muted/30 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-12 lg:grid-cols-2">
-              {/* For Students */}
-              <div className="rounded-2xl border border-border bg-card p-8 shadow-sm">
-                <h3 className="mb-2 text-2xl font-bold text-foreground">
-                  For Students & Parents
+        <section className="mt-16 lg:mt-24">
+          <h2 className={h2}>{t("stepsTitle")}</h2>
+          <ol className="mt-6 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            {([1, 2, 3, 4] as const).map((n) => (
+              <li key={n} className="border-t-2 border-primary pt-4">
+                <h3 className="text-xl font-bold">
+                  <span className="mr-2 tabular-nums">{n}.</span>
+                  {t(`step${n}Title`)}
                 </h3>
-                <p className="mb-6 text-muted-foreground">
-                  Get instant answers to your questions about school policies,
-                  schedules, and requirements.
-                </p>
-                <ul className="mb-8 space-y-3">
-                  {forStudents.map((item) => (
-                    <li key={item} className="flex items-start gap-3">
-                      <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                      <span className="text-foreground">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button asChild className="gap-2">
-                  <Link href="/search">
-                    Start Searching
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-              </div>
-
-              {/* For Admins */}
-              <div className="rounded-2xl border border-border bg-card p-8 shadow-sm">
-                <h3 className="mb-2 text-2xl font-bold text-foreground">
-                  For Administrators
-                </h3>
-                <p className="mb-6 text-muted-foreground">
-                  Easily manage school documents and keep information accessible
-                  to your community.
-                </p>
-                <ul className="mb-8 space-y-3">
-                  {forAdmins.map((item) => (
-                    <li key={item} className="flex items-start gap-3">
-                      <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                      <span className="text-foreground">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button asChild variant="outline" className="gap-2">
-                  <Link href={`/${locale}/admin`}>
-                    Access Dashboard
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          </div>
+                <p className="mt-2 leading-relaxed text-muted-foreground">{t(`step${n}Text`)}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        {/* CTA */}
-        <section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="mx-auto max-w-4xl text-center">
-            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Ready to get started?
-            </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-              Start searching through official school documents and get the
-              information you need in seconds.
-            </p>
-            <div className="mt-8">
-              <Button asChild size="lg" className="gap-2">
-                <Link href="/search">
-                  Ask a Question
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-          </div>
+        <section className="mt-16 grid gap-x-16 gap-y-5 rounded-xl bg-secondary px-5 py-8 sm:px-10 sm:py-10 lg:mt-24 lg:grid-cols-[19rem_1fr]">
+          <h2 className={h2}>{t("limitsTitle")}</h2>
+          <ul className="max-w-[65ch] list-disc space-y-2.5 pl-5 text-[1.0625rem] leading-relaxed">
+            {([1, 2, 3, 4] as const).map((n) => (
+              <li key={n}>{t(`limit${n}`)}</li>
+            ))}
+          </ul>
         </section>
+
+        <div className="mt-16 grid gap-x-16 gap-y-12 lg:mt-24 lg:grid-cols-[3fr_2fr]">
+          <section>
+            <h2 className={h2}>{t("privacyTitle")}</h2>
+            <p className="mt-3 max-w-[62ch] leading-relaxed text-muted-foreground">{t("privacyText")}</p>
+            <Link href="/privacy" className="mt-2 inline-block py-2 font-semibold underline">{t("privacyLink")}</Link>
+          </section>
+          <section>
+            <h2 className={h2}>{t("staffTitle")}</h2>
+            <p className="mt-3 leading-relaxed text-muted-foreground">{t("staffText")}</p>
+            <Link href="/admin" className="mt-2 inline-block py-2 font-semibold underline">{t("staffLink")}</Link>
+          </section>
+        </div>
       </main>
-    </div>
+    </>
   );
 }

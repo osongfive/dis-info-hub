@@ -1,29 +1,30 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useParams, useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Menu, X, LayoutDashboard, LogOut, LogIn } from "lucide-react";
-import { useState, useEffect } from "react";
-import { cn } from "@/lib/utils";
+import { useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import { Link, usePathname } from "@/i18n/navigation";
+import { LanguageSwitch } from "@/components/language-switch";
 import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
+
+const LINKS = [
+  { href: "/search", label: "ask" },
+  { href: "/documents", label: "documents" },
+  { href: "/about", label: "about" },
+] as const;
 
 export function Navbar() {
+  const t = useTranslations("nav");
+  const site = useTranslations("site");
+  const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
-  const params = useParams();
-  const locale = params?.locale || "en";
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isNavigating, setIsNavigating] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
-
-  const navLinks = [
-    { href: `/${locale}`, label: "Home" },
-    { href: `/${locale}/search`, label: "Ask a Question" },
-    { href: `/${locale}/documents`, label: "Documents" },
-    { href: `/${locale}/about`, label: "About" },
-  ];
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const supabase = createClient();
@@ -42,11 +43,16 @@ export function Navbar() {
     return () => subscription.unsubscribe();
   }, [router]);
 
-  const handleAdminRedirect = () => {
-    setIsNavigating(true);
-    // Using window.location.href for the admin dashboard ensures a clean session state
-    window.location.href = `/${locale}/admin`;
-  };
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   const handleSignOut = async () => {
     const supabase = createClient();
@@ -54,132 +60,122 @@ export function Navbar() {
     window.location.href = `/${locale}`;
   };
 
+  const linkClass = (href: string) =>
+    cn(
+      "font-semibold whitespace-nowrap underline-offset-8 hover:underline",
+      pathname === href && "underline decoration-2"
+    );
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href={`/${locale}`} className="flex items-center gap-2">
-          <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-nneYszLByQKmjNyUiQ21g57NX3XfeK.png"
-            alt="Daegu International School"
-            width={180}
-            height={40}
-            className="h-10 w-auto"
-            priority
-          />
+    <header className={cn(
+        "sticky top-0 z-40 shrink-0 border-b border-border bg-background",
+        // The chat needs every line of a short screen
+        pathname === "/search" && "short:relative"
+      )}>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2.5 focus:font-semibold focus:text-primary-foreground"
+      >
+        {t("skip")}
+      </a>
+      <nav
+        aria-label={t("label")}
+        className="mx-auto flex h-(--nav-height) max-w-[90rem] items-center gap-3 px-4 sm:px-6 md:gap-6 lg:px-10 xl:px-18 xl:gap-9"
+      >
+        <Link href="/" className="mr-auto flex min-w-0 items-center gap-2.5 text-[0.9375rem] font-bold tracking-[-0.01em] min-[23.4375rem]:text-[1.0625rem] md:text-[1.3125rem]">
+          <Image src="/crest.png" alt="" width={40} height={40} className="size-9 md:size-10" priority />
+          <span className="leading-tight">{site("name")}</span>
         </Link>
 
-        {/* Desktop Navigation */}
-        <div className="hidden items-center gap-1 md:flex">
-          {navLinks.map((link) => (
+        {/* Signed-in staff have five links, which need more room */}
+        <div className={cn("hidden items-center gap-6 xl:gap-9", user ? "lg:flex" : "md:flex")}>
+          {LINKS.map(({ href, label }) => (
             <Link
-              key={link.href}
-              href={link.href}
-              className={cn(
-                "rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                pathname === link.href
-                  ? "bg-secondary text-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-              )}
+              key={href}
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+              className={linkClass(href)}
             >
-              {link.label}
+              {t(label)}
             </Link>
           ))}
-        </div>
-
-        <div className="flex items-center gap-3">
-          {user ? (
+          {user && (
             <>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="hidden gap-2 md:flex"
-                onClick={handleAdminRedirect}
-                disabled={isNavigating}
-              >
-                <LayoutDashboard className="h-4 w-4" />
-                {isNavigating ? "Loading..." : "Admin Dashboard"}
-              </Button>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="hidden gap-2 md:flex"
-                onClick={handleSignOut}
-              >
-                <LogOut className="h-4 w-4" />
-                Sign Out
-              </Button>
+              {/* A full page load gives the dashboard a clean session state */}
+              <a href={`/${locale}/admin`} className={linkClass("/admin")}>
+                {t("dashboard")}
+              </a>
+              <button type="button" onClick={handleSignOut} className="cursor-pointer font-semibold whitespace-nowrap underline-offset-8 hover:underline">
+                {t("signOut")}
+              </button>
             </>
-          ) : (
-            <Button asChild variant="outline" size="sm" className="hidden gap-2 md:flex">
-              <Link href={`/${locale}/auth/login`}>
-                <LogIn className="h-4 w-4" />
-                Admin Sign In
-              </Link>
-            </Button>
           )}
-
-
-          {/* Mobile menu button */}
-          <button
-            type="button"
-            className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:bg-secondary hover:text-foreground md:hidden"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-expanded={mobileMenuOpen}
-          >
-            <span className="sr-only">{mobileMenuOpen ? "Close" : "Open"} main menu</span>
-            {mobileMenuOpen ? (
-              <X className="h-6 w-6" aria-hidden="true" />
-            ) : (
-              <Menu className="h-6 w-6" aria-hidden="true" />
-            )}
-          </button>
         </div>
+
+        <LanguageSwitch />
+
+        <button
+          ref={menuButtonRef}
+          type="button"
+          className={cn(
+            "-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 hover:bg-secondary active:bg-accent",
+            user ? "lg:hidden" : "md:hidden"
+          )}
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
+        >
+          {menuOpen ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
+        </button>
       </nav>
 
-      {/* Mobile Navigation */}
-      {mobileMenuOpen && (
-        <div className="border-t border-border md:hidden">
-          <div className="space-y-1 px-4 pb-3 pt-2">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "block rounded-md px-3 py-2 text-base font-medium transition-colors",
-                  pathname === link.href
-                    ? "bg-secondary text-foreground"
-                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                )}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {link.label}
-              </Link>
+      {menuOpen && (
+        <div
+          id="mobile-menu"
+          className={cn(
+            "absolute inset-x-0 top-full max-h-[calc(100dvh-var(--nav-height))] overflow-y-auto border-y border-border bg-background px-4 pb-3 shadow-panel sm:px-6",
+            user ? "lg:hidden" : "md:hidden"
+          )}
+        >
+          <ul className="divide-y divide-border text-lg font-semibold">
+            {LINKS.map(({ href, label }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={pathname === href ? "page" : undefined}
+                  className={cn("flex min-h-14 items-center active:bg-secondary", linkClass(href))}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {t(label)}
+                </Link>
+              </li>
             ))}
-            <Button asChild variant="outline" size="sm" className="mt-2 w-full gap-2">
-              <Link
-                href={user ? `/${locale}/admin` : `/${locale}/auth/login`}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {user ? (
-                  <>
-                    <LayoutDashboard className="h-4 w-4" />
-                    Admin Dashboard
-                  </>
-                ) : (
-                  <>
-                    <LogIn className="h-4 w-4" />
-                    Admin Sign In
-                  </>
-                )}
-              </Link>
-            </Button>
-            {user && (
-              <Button variant="ghost" size="sm" className="w-full gap-2" onClick={handleSignOut}>
-                <LogOut className="h-4 w-4" />
-                Sign Out
-              </Button>
+            {user ? (
+              <>
+                <li>
+                  <a href={`/${locale}/admin`} className="flex min-h-14 items-center active:bg-secondary">
+                    {t("dashboard")}
+                  </a>
+                </li>
+                <li>
+                  <button type="button" onClick={handleSignOut} className="flex min-h-14 w-full items-center text-left active:bg-secondary">
+                    {t("signOut")}
+                  </button>
+                </li>
+              </>
+            ) : (
+              <li>
+                <Link
+                  href="/auth/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex min-h-14 items-center text-muted-foreground active:bg-secondary"
+                >
+                  {t("signIn")}
+                </Link>
+              </li>
             )}
-          </div>
+          </ul>
         </div>
       )}
     </header>

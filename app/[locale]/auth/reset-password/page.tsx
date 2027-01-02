@@ -2,15 +2,12 @@
 
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
+import { AuthShell, FormError } from '@/components/auth-shell'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import Link from 'next/link'
-import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import { Link, useRouter } from '@/i18n/navigation'
 import { useState, useEffect } from 'react'
-import { Lock, AlertCircle, CheckCircle2, ShieldCheck } from 'lucide-react'
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState('')
@@ -75,127 +72,69 @@ export default function ResetPasswordPage() {
 
   if (isSuccess) {
     return (
-      <div className="flex min-h-svh w-full flex-col items-center justify-center bg-muted/30 p-6 md:p-10">
-        <div className="w-full max-w-md text-center">
-          <div className="mb-6 flex justify-center">
-            <div className="rounded-full bg-green-100 p-3 dark:bg-green-900/30">
-              <CheckCircle2 className="h-10 w-10 text-green-600 dark:text-green-400" />
-            </div>
-          </div>
-          <h1 className="text-2xl font-bold text-foreground">Password Updated</h1>
-          <p className="mt-2 text-muted-foreground">
-            Your password has been reset successfully. Redirecting you to login...
-          </p>
-          <Button asChild className="mt-8 gap-2">
-            <Link href="/auth/login">
-              Sign In Now
-            </Link>
-          </Button>
-        </div>
-      </div>
+      <AuthShell
+        focusTitle
+        title="Password updated"
+        description="You can now sign in with your new password. Taking you to the sign-in page..."
+      >
+        <Button asChild>
+          <Link href="/auth/login">Sign in now</Link>
+        </Button>
+      </AuthShell>
     )
   }
 
   if (linkStatus === 'invalid') {
     return (
-      <div className="flex min-h-svh w-full flex-col items-center justify-center bg-muted/30 p-6 md:p-10">
-        <div className="w-full max-w-md text-center">
-          <div className="mb-6 flex justify-center">
-            <div className="rounded-full bg-destructive/10 p-3">
-              <AlertCircle className="h-10 w-10 text-destructive" />
-            </div>
-          </div>
-          <h1 className="text-2xl font-bold text-foreground">This link is invalid or has expired</h1>
-          <p className="mt-2 text-muted-foreground">
-            Please request a new password reset link.
-          </p>
-          <Button asChild className="mt-8">
-            <Link href="/auth/forgot-password">
-              Request New Link
-            </Link>
-          </Button>
-        </div>
-      </div>
+      <AuthShell
+        focusTitle
+        title="This link is invalid or has expired"
+        description="Please request a new password reset link."
+      >
+        <Button asChild>
+          <Link href="/auth/forgot-password">Request a new link</Link>
+        </Button>
+      </AuthShell>
     )
   }
 
   return (
-    <div className="flex min-h-svh w-full flex-col items-center justify-center bg-muted/30 p-6 md:p-10">
-      <div className="w-full max-w-md">
-        <div className="mb-8 flex flex-col items-center text-center">
-          <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-TOKsutbVosrZUWb3zKaGAcLVX6jufQ.png"
-            alt="Daegu International School"
-            width={70}
-            height={70}
-            className="mb-4"
+    <AuthShell title="Set a new password" description="Use at least 8 characters.">
+      <form onSubmit={handleUpdatePassword} className="space-y-5">
+        <div className="grid gap-2">
+          <Label htmlFor="password">New password</Label>
+          <Input
+            id="password"
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="new-password"
           />
-          <h1 className="text-xl font-semibold text-foreground">Set New Password</h1>
-          <p className="text-sm text-muted-foreground mt-1 text-balance">
-            Please choose a strong password to secure your admin account.
-          </p>
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="confirm-password">New password again</Label>
+          <Input
+            id="confirm-password"
+            type="password"
+            required
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            autoComplete="new-password"
+          />
         </div>
 
-        <Card className="border-border shadow-lg">
-          <CardHeader>
-            <CardTitle className="text-xl">Update Password</CardTitle>
-            <CardDescription>
-              Create a new password to regain access.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleUpdatePassword}>
-              <div className="flex flex-col gap-5">
-                <div className="grid gap-2">
-                  <Label htmlFor="password">New Password</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      id="password"
-                      type="password"
-                      placeholder="••••••••"
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="pl-10 text-base"
-                    />
-                  </div>
-                </div>
+        {error && <FormError>{error}</FormError>}
 
-                <div className="grid gap-2">
-                  <Label htmlFor="confirm-password">Confirm Password</Label>
-                  <div className="relative">
-                    <ShieldCheck className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      id="confirm-password"
-                      type="password"
-                      placeholder="••••••••"
-                      required
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="pl-10 text-base"
-                    />
-                  </div>
-                </div>
-                
-                {error && (
-                  <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-                    {error}
-                  </div>
-                )}
-                
-                <Button 
-                  type="submit" 
-                  className="w-full font-medium" 
-                  disabled={isLoading || linkStatus === 'checking'}
-                >
-                  {isLoading ? 'Updating...' : 'Update Password'}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          disabled={isLoading || linkStatus === 'checking'}
+        >
+          {isLoading ? 'Updating...' : 'Update password'}
+        </Button>
+      </form>
+    </AuthShell>
   )
 }
