@@ -3,8 +3,8 @@ import { createAdminClient } from '@/lib/supabase/server';
 import { rateLimit } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
-  // Rate-limit: 20 feedback submissions per minute per IP
-  const { success } = rateLimit(req, { limit: 20, windowMs: 60000 });
+  // Rate-limit: 120 per minute per IP address, which a whole school can share
+  const { success } = rateLimit(req, { limit: 120, windowMs: 60000 });
   if (!success) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   }

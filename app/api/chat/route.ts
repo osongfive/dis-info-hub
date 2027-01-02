@@ -83,8 +83,9 @@ const UNRELATED = 'UNRELATED';
 
 export async function POST(req: NextRequest) {
   try {
-    // 0. Rate Limiting
-    const { success, reset } = rateLimit(req, { limit: 15, windowMs: 60000 });
+    // 0. Rate Limiting. The limit is per IP address, and everyone on the school
+    // Wi-Fi can share one, so it leaves room for a few classes at once.
+    const { success, reset } = rateLimit(req, { limit: 120, windowMs: 60000 });
     if (!success) {
       return NextResponse.json(
         { error: 'Too many requests. Please try again later.' },
@@ -351,6 +352,7 @@ Be detailed: extract exact colors, room numbers, times. Use markdown (bullet poi
     // F-01: Per-model timeout via AbortController. Fallback on 404, 413, 429, 5xx,
     // connection errors and timeouts.
     let selectedModel = '';
+    let isBusy = false;
     for (const model of modelChain) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 15000); // 15s per model
@@ -382,6 +384,7 @@ Be detailed: extract exact colors, room numbers, times. Use markdown (bullet poi
           error instanceof APIConnectionError ||
           error instanceof APIUserAbortError;
         if (isRetryable) {
+          if (error?.status === 429) isBusy = true;
           console.warn(`[Groq] ${error?.status ?? error?.message} on ${model}, falling back to next model...`);
           continue;
         }
@@ -390,6 +393,13 @@ Be detailed: extract exact colors, room numbers, times. Use markdown (bullet poi
       }
     }
 
+    if (!aiStream && isBusy) {
+      // The page shows its "wait a minute" message for this status.
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': '60' } }
+      );
+    }
     if (!aiStream) {
       throw new Error("All AI models are currently overwhelmed or unavailable.");
     }
