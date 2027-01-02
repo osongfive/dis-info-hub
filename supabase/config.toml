@@ -1,0 +1,3 @@
+# The function checks the project's secret key itself, so the JWT check is off
+[functions.embed]
+verify_jwt = false

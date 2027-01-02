@@ -1,7 +1,7 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { rateLimit } from '@/lib/rate-limit'
 import { createAdminClient } from '@/lib/supabase/server';
-import { HfInference } from '@huggingface/inference';
+import { embedAll } from '@/lib/embeddings';
 import { isUrlSafe } from '@/lib/security';
 import { requireAdmin } from '@/lib/auth';
 
@@ -403,6 +403,8 @@ function splitSectionIntoChunks(content: string): string[] {
 }
 
 export const runtime = 'nodejs';
+// The handbook takes about 25 seconds on the free plan
+export const maxDuration = 60;
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
@@ -516,12 +518,6 @@ export async function POST(req: NextRequest) {
     // ENOENT in production and hangs uploads. The lib entry is the parser only.
     const pdfParse = require('pdf-parse/lib/pdf-parse.js');
 
-    const hfToken = process.env.HF_ACCESS_TOKEN;
-    if (!hfToken) {
-      return await fail('Missing HF_ACCESS_TOKEN', 500);
-    }
-    const hf = new HfInference(hfToken);
-
     const _t0 = Date.now();
     // 1. Download file
     console.log(`[process-doc] stage=fetch-start doc=${documentId} url=${fileUrl} t=${Date.now() - _t0}ms`);
@@ -602,27 +598,16 @@ export async function POST(req: NextRequest) {
     console.log(`[process-doc] Parsed ${sections.length} sections -> ${childChunks.length} child chunks for document ${documentId}`);
 
     // 2c. Embed child chunks in batches and insert with section_id link.
-    //     Batch size 100: the HF Inference API tolerates ≥100 concurrent
-    //     requests (verified), so larger batches cut sequential rounds from
-    //     ~38 to ~4, bringing ingestion (parse + sections + embed + insert)
-    //     comfortably under Vercel Hobby's 10s serverless limit while keeping
-    //     the identical loop/insert/error-handling structure.
     const batchSize = 100;
     for (let i = 0; i < childChunks.length; i += batchSize) {
       const batch = childChunks.slice(i, i + batchSize);
 
-      const embeddings = await Promise.all(
-        batch.map(c => hf.featureExtraction({
-          model: 'sentence-transformers/all-MiniLM-L6-v2',
-          inputs: c.content,
-        }))
-      );
+      const embeddings = await embedAll(batch.map(c => c.content));
 
       const chunkRecords = batch.map((c, idx) => ({
         document_id: documentId,
         section_id: c.section_id,
         content: c.content,
-        // @ts-ignore
         embedding: embeddings[idx],
       }));
 

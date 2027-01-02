@@ -4,7 +4,7 @@
 Retrieval-Augmented Generation grounds every answer in official DIS documents. The pipeline is split into **ingestion** (admin uploads → embeddings) and **query** (user question → retrieved context → LLM). Both share the same embedding model.
 
 ## Embeddings
-- Model: `sentence-transformers/all-MiniLM-L6-v2` via the Hugging Face Inference API.
+- Model: `gte-small` (384 dimensions, English only) in the Supabase Edge Function `embed`, called through `lib/embeddings.ts` with retries. Supabase's logs say the built-in model is being considered for deprecation; any host of the same model can replace it in that one file.
 - Used at both ingestion (chunk embedding) and query time.
 - Query-time embedding runs on the **translated English** query when the original is Korean.
 
@@ -15,7 +15,7 @@ Admin-only. Steps:
 3. Download file; detect PDF by content-type or `.pdf` extension.
 4. Extract text with `pdf-parse` (PDF) or `utf-8` decode (text).
 5. **Chunk** (see below).
-6. Batched HF embeddings → insert into `document_chunks`.
+6. Batched embeddings → insert into `document_chunks`.
 7. Update `documents.status` to `indexed` (or `error` on failure).
 
 ## Chunking — structure-aware (Stage 3)
@@ -23,7 +23,7 @@ The active ingestion path (`api/process-doc` POST) now uses the Stage 2 structur
 1. `extractDocumentStructure(text)` → bounded sections (each ≤ 400 tokens) with `heading_path` breadcrumbs.
 2. Insert parent rows into `document_sections` (`heading_path`, `content`, `summary = null`). **AI summaries are deferred** — the `summary` column is nullable and not populated during ingestion.
 3. Split each section into child chunks (~100 tokens, ~20-token overlap) via `splitSectionIntoChunks()`.
-4. Batched HF embeddings (batch size 100) → insert into `document_chunks` with both `document_id` and `section_id`.
+4. Batched embeddings (batch size 100) → insert into `document_chunks` with both `document_id` and `section_id`.
 
 **Section embeddings are intentionally omitted.** Stage 4 retrieval scores sections by the *max child chunk score*, not a section embedding, so generating one would be unused cost. The column can be added via `ALTER TABLE` if a future stage needs it.
 
@@ -59,7 +59,7 @@ The active ingestion path (`api/process-doc` POST) now uses the Stage 2 structur
 
 ## Retrieval (query time) — Stage 4 parent-child
 1. Embed the (translated) query with the same MiniLM model.
-2. Retrieve **Top K=50 child chunks** via the unchanged `match_document_chunks` RPC (vector cosine similarity, floor 0.3, optional category filter).
+2. Retrieve **Top K=50 child chunks** via the unchanged `match_document_chunks` RPC (vector cosine similarity, floor 0.79, optional category filter).
 3. Group results by `section_id`; score each unique section by its **max child chunk similarity**.
 4. Select the **top 5 unique parent sections** and fetch their `content` + `heading_path` from `document_sections`.
 5. Legacy chunks with `null section_id` (pre-Stage-3 documents) pass through as direct context fallback.

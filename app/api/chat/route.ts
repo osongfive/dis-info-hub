@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/server';
-import { HfInference } from '@huggingface/inference';
+import { embed } from '@/lib/embeddings';
 import { rateLimit } from '@/lib/rate-limit';
 import Groq, { APIConnectionError, APIUserAbortError } from 'groq-sdk';
 
@@ -50,12 +50,6 @@ export async function POST(req: NextRequest) {
     // Use centralized admin client for all DB operations in this route
     const supabase = createAdminClient();
     
-    const hfToken = process.env.HF_ACCESS_TOKEN;
-    if (!hfToken) {
-      throw new Error('Missing HF_ACCESS_TOKEN');
-    }
-    const hf = new HfInference(hfToken);
-
     const categoryFilter =
       typeof category === 'string' && category.trim().length > 0 && category !== 'all'
         ? category.trim()
@@ -116,10 +110,7 @@ export async function POST(req: NextRequest) {
     }
     
     const [embedding] = await Promise.all([
-      hf.featureExtraction({
-        model: 'sentence-transformers/all-MiniLM-L6-v2',
-        inputs: textToEmbed,
-      }) as Promise<number[]>,
+      embed(textToEmbed),
       queryLogged
     ]);
 
@@ -136,7 +127,9 @@ export async function POST(req: NextRequest) {
 
     // P-01: Filter out low-relevance chunks. null-guard preserves compatibility
     // with RPC versions that don't expose a similarity score column.
-    const SIMILARITY_THRESHOLD = 0.3;
+    // Measured for gte-small with the 2025-26 handbook: the best passage scores 0.795
+    // to 0.93 for school questions and mostly below 0.80 for unrelated ones.
+    const SIMILARITY_THRESHOLD = 0.79;
     const matchedChunks = (rawChunks || []).filter(
       (c: any) => c.similarity == null || c.similarity >= SIMILARITY_THRESHOLD
     );
@@ -260,13 +253,13 @@ export async function POST(req: NextRequest) {
     // 6. Security: Define System Prompt Server-Side
     // P-04: Compressed prompt — saves ~120 tokens per request
     const systemPrompt = `You are the DIS Info Hub Assistant. Answer using ONLY the provided documents.
-Reply in the same language as the question (English or Korean, never mix). Do not include meta-discussion.
+Reply only in ${isKorean ? 'Korean' : 'English'}, the language of the question. Do not include meta-discussion.
 Be detailed: extract exact colors, room numbers, times. Use markdown (bullet points, **bold**, ## headings).`;
 
     // 7. Triple-Level Guard (Smart Routing with Streaming)
     const modelChain = [
       'openai/gpt-oss-120b',
-      'qwen/qwen3.6-27b',
+      'qwen/qwen3.8-27b',
       'openai/gpt-oss-20b'
     ];
 

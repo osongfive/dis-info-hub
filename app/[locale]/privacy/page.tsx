@@ -32,7 +32,7 @@ export default function PrivacyPage() {
             <ul>
               <li><strong>Personal Information:</strong> Any information that relates to an identified or identifiable natural person, including name, IP address, device identifiers, and query content.</li>
               <li><strong>Data Controller:</strong> Daegu International School — the entity that determines the purposes and means of processing.</li>
-              <li><strong>Data Processor:</strong> Third-party entities that process data on behalf of DIS, including Supabase Inc., HuggingFace Inc., and Groq, Inc.</li>
+              <li><strong>Data Processor:</strong> Third-party entities that process data on behalf of DIS, including Supabase Inc. and Groq, Inc.</li>
               <li><strong>User:</strong> Any individual who accesses or uses the Service.</li>
               <li><strong>Minor Under 14:</strong> A user under 14 years of age, for whom parental or legal guardian consent is mandatory under Korean law.</li>
             </ul>
@@ -100,8 +100,7 @@ export default function PrivacyPage() {
             <h2>6. Overseas Data Transfers</h2>
             <p>DIS utilizes the following third-party processors located outside Korea:</p>
             <ul>
-              <li><strong>Supabase Inc. (USA):</strong> Database, vector search, and file storage.</li>
-              <li><strong>HuggingFace Inc. (USA):</strong> Converting questions and documents into a searchable form.</li>
+              <li><strong>Supabase Inc. (USA):</strong> Database, file storage, vector search, and converting questions and documents into a searchable form.</li>
               <li><strong>Groq, Inc. (USA):</strong> AI model inference, including translating questions and writing answers.</li>
             </ul>
             <p>
